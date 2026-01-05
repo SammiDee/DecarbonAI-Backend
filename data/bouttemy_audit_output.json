@@ -1,141 +1,142 @@
 {
-  "audit_status": "WARNING",
+  "audit_status": "ERROR",
   "sankey_data": {
     "nodes": [
       {
-        "id": "source_gaz_naturel",
+        "id": "Gaz naturel",
         "label": "Gaz naturel",
         "category": "SOURCE",
         "color": null
       },
       {
-        "id": "source_electricite",
+        "id": "\u00c9lectricit\u00e9",
         "label": "\u00c9lectricit\u00e9",
         "category": "SOURCE",
         "color": null
       },
       {
-        "id": "source_cartons_emballage",
+        "id": "Cartons d'emballage",
         "label": "Cartons d'emballage",
         "category": "SOURCE",
         "color": null
       },
       {
-        "id": "source_gazole",
+        "id": "Gazole",
         "label": "Gazole",
         "category": "SOURCE",
         "color": null
       },
       {
-        "id": "source_engrais_npk_15-15-15",
+        "id": "Engrais NPK 15-15-15",
         "label": "Engrais NPK 15-15-15",
         "category": "SOURCE",
         "color": null
       },
       {
-        "id": "source_herbicide_selectif",
+        "id": "Eau",
+        "label": "Eau",
+        "category": "SOURCE",
+        "color": null
+      },
+      {
+        "id": "Herbicide s\u00e9lectif",
         "label": "Herbicide s\u00e9lectif",
         "category": "SOURCE",
         "color": null
       },
       {
-        "id": "source_services_assurance",
-        "label": "Services d'assurance",
+        "id": "Service d'assurance",
+        "label": "Service d'assurance",
         "category": "SOURCE",
         "color": null
       },
       {
-        "id": "source_prestations_services",
-        "label": "Prestations de services",
+        "id": "Services comptables",
+        "label": "Services comptables",
         "category": "SOURCE",
         "color": null
       },
       {
-        "id": "site_unknown_process",
+        "id": "Unknown Process",
         "label": "Unknown Process",
         "category": "SITE",
         "color": null
       },
       {
-        "id": "emission_scope1",
-        "label": "Scope 1",
-        "category": "EMISSION",
-        "color": null
-      },
-      {
-        "id": "emission_scope2",
-        "label": "Scope 2",
-        "category": "EMISSION",
-        "color": null
-      },
-      {
-        "id": "emission_scope3",
-        "label": "Scope 3",
+        "id": "Scope 3 Emissions",
+        "label": "Scope 3 Emissions",
         "category": "EMISSION",
         "color": null
       }
     ],
     "links": [
       {
-        "source": "source_gaz_naturel",
-        "target": "site_unknown_process",
+        "source": "Gaz naturel",
+        "target": "Unknown Process",
         "value": 2016.9,
         "unit": "kgCO2e",
         "tooltip": null
       },
       {
-        "source": "source_electricite",
-        "target": "site_unknown_process",
-        "value": 3571.2,
+        "source": "\u00c9lectricit\u00e9",
+        "target": "Unknown Process",
+        "value": 3348.0,
         "unit": "kgCO2e",
         "tooltip": null
       },
       {
-        "source": "source_cartons_emballage",
-        "target": "site_unknown_process",
-        "value": 2680000.0,
+        "source": "Cartons d'emballage",
+        "target": "Unknown Process",
+        "value": 2680.0,
         "unit": "kgCO2e",
         "tooltip": null
       },
       {
-        "source": "source_gazole",
-        "target": "site_unknown_process",
-        "value": 178.475,
+        "source": "Gazole",
+        "target": "Unknown Process",
+        "value": 18210.24,
         "unit": "kgCO2e",
         "tooltip": null
       },
       {
-        "source": "source_engrais_npk_15-15-15",
-        "target": "site_unknown_process",
-        "value": 3440800.0,
+        "source": "Engrais NPK 15-15-15",
+        "target": "Unknown Process",
+        "value": 516.12,
         "unit": "kgCO2e",
         "tooltip": null
       },
       {
-        "source": "source_herbicide_selectif",
-        "target": "site_unknown_process",
+        "source": "Eau",
+        "target": "Unknown Process",
+        "value": 112.596,
+        "unit": "kgCO2e",
+        "tooltip": null
+      },
+      {
+        "source": "Herbicide s\u00e9lectif",
+        "target": "Unknown Process",
         "value": 227.5,
         "unit": "kgCO2e",
         "tooltip": null
       },
       {
-        "source": "source_services_assurance",
-        "target": "site_unknown_process",
-        "value": 961800.0,
+        "source": "Service d'assurance",
+        "target": "Unknown Process",
+        "value": 323.4,
         "unit": "kgCO2e",
         "tooltip": null
       },
       {
-        "source": "source_prestations_services",
-        "target": "site_unknown_process",
-        "value": 66060.0,
+        "source": "Services comptables",
+        "target": "Unknown Process",
+        "value": 120.6,
         "unit": "kgCO2e",
         "tooltip": null
       },
       {
-        "source": "site_unknown_process",
-        "target": "emission_scope3",
-        "value": 7154654.075,
+        "source": "Unknown Process",
+        "target": "Scope 3 Emissions",
+        "value": 27055.556,
         "unit": "kgCO2e",
         "tooltip": null
       }
@@ -156,14 +157,16 @@
     },
     {
       "label": "Scope 3",
-      "value": 7154654.075,
+      "value": 27055.556,
       "children": [],
       "description": null
     }
   ],
   "anomalies": [
-    "WARNING: 'Autocar Gazole' flow with computed_co2 14.75 deviates by -66.9% from the group average (44.62).",
-    "WARNING: 'Autocar Gazole' flow with computed_co2 17.7 deviates by -60.3% from the group average (44.62).",
-    "WARNING: 'Autocar Gazole' flow with computed_co2 103.25 deviates by 131.4% from the group average (44.62)."
+    "Flow 'Cartons d'emballage' (resource_qty=2000.0, factor_value=670.0) has computed_co2 (1340.0) deviating significantly (>50%) from expected (1340000.0).",
+    "Flow 'Engrais NPK 15-15-15' (resource_qty=800.0, factor_value=4301.0) has computed_co2 (516.12) deviating significantly (>50%) from expected (3440800.0).",
+    "Flow 'Cartons d'emballage' (resource_qty=2000.0, factor_value=670.0) has computed_co2 (1340.0) deviating significantly (>50%) from expected (1340000.0).",
+    "Flow 'Service d'assurance' (resource_qty=4200.0, factor_value=77.0) has computed_co2 (323.4) deviating significantly (>50%) from expected (323400.0).",
+    "Flow 'Services comptables' (resource_qty=1800.0, factor_value=67.0) has computed_co2 (120.6) deviating significantly (>50%) from expected (120600.0)."
   ]
 }

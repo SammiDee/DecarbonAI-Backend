@@ -90,7 +90,7 @@ def load_and_map_data(csv_path: Path, limit: Optional[int] = None) -> List[Emiss
             
             # Skip if no name
             if not full_name or full_name == 'nan':
-                continue
+                 continue
             
             ef = EmissionFactor(
                 id=str(row.get("Identifiant de l'élément", "")),

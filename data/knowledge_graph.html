@@ -1,0 +1,456 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+                <link href="lib/tom-select/tom-select.css" rel="stylesheet">
+                <script src="lib/tom-select/tom-select.complete.min.js"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 900px;
+                 background-color: #1a1a2e;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+    <div style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.8); padding: 15px; border-radius: 8px; color: white; font-family: sans-serif;">
+        <h3 style="margin: 0 0 10px 0;">🧠 Carbon Knowledge Graph</h3>
+        <div style="display: flex; align-items: center; margin: 5px 0;">
+            <div style="width: 15px; height: 15px; background: #4CAF50; border-radius: 3px; margin-right: 8px;"></div>
+            <span>Process (Étape)</span>
+        </div>
+        <div style="display: flex; align-items: center; margin: 5px 0;">
+            <div style="width: 15px; height: 15px; background: #2196F3; border-radius: 50%; margin-right: 8px;"></div>
+            <span>Resource (Flux physique)</span>
+        </div>
+        <div style="display: flex; align-items: center; margin: 5px 0;">
+            <div style="width: 15px; height: 15px; background: #FF9800; transform: rotate(45deg); margin-right: 8px;"></div>
+            <span>Emission Factor (ADEME)</span>
+        </div>
+        <div style="display: flex; align-items: center; margin: 5px 0;">
+            <div style="width: 15px; height: 15px; background: #F44336; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); margin-right: 8px;"></div>
+            <span>Carbon (kgCO2e)</span>
+        </div>
+        <hr style="border-color: #444; margin: 10px 0;">
+        <small>🔍 Cliquez sur un nœud pour voir les détails</small>
+    </div>
+    
+        <div class="card" style="width: 100%">
+            
+                <div id="select-menu" class="card-header">
+                    <div class="row no-gutters">
+                        <div class="col-10 pb-2">
+                            <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            onchange="selectNode([value]);"
+                            id="select-node"
+                            placeholder="Select node..."
+                            >
+                                <option selected>Select a Node by ID</option>
+                                
+                                    <option value="c3461751-1889-526b-aaf2-ab6ac1bf5c55">c3461751-1889-526b-aaf2-ab6ac1bf5c55</option>
+                                
+                                    <option value="35ddc47e-aeda-5638-ba4d-5bf6ae5952ae">35ddc47e-aeda-5638-ba4d-5bf6ae5952ae</option>
+                                
+                                    <option value="8a8c57a6-2cef-588e-8f1f-08acaef5ab18">8a8c57a6-2cef-588e-8f1f-08acaef5ab18</option>
+                                
+                                    <option value="9b8b58cb-f934-5735-98fd-fe03592149bd">9b8b58cb-f934-5735-98fd-fe03592149bd</option>
+                                
+                                    <option value="6b07bbd7-b559-5221-8b1c-a7a751762dcc">6b07bbd7-b559-5221-8b1c-a7a751762dcc</option>
+                                
+                                    <option value="084f3853-4cf4-5c1f-9c65-01a61c4797c0">084f3853-4cf4-5c1f-9c65-01a61c4797c0</option>
+                                
+                                    <option value="f80ef0af-388e-57d8-8f96-5c6b58fa9119">f80ef0af-388e-57d8-8f96-5c6b58fa9119</option>
+                                
+                                    <option value="679213a8-f6a1-510c-818a-cfc08aae1d2a">679213a8-f6a1-510c-818a-cfc08aae1d2a</option>
+                                
+                                    <option value="fdfe6bbf-2304-5391-9bde-77991bc6cc44">fdfe6bbf-2304-5391-9bde-77991bc6cc44</option>
+                                
+                                    <option value="812243a0-0ed3-526f-af97-5052b7f6c6f7">812243a0-0ed3-526f-af97-5052b7f6c6f7</option>
+                                
+                                    <option value="178ddeb7-abdc-514e-a3ae-6e5a61cf7519">178ddeb7-abdc-514e-a3ae-6e5a61cf7519</option>
+                                
+                                    <option value="56a16eed-5e1a-5911-9c08-57da0cce8bde">56a16eed-5e1a-5911-9c08-57da0cce8bde</option>
+                                
+                                    <option value="9512482c-6535-5f82-ae2b-6b5b6cece741">9512482c-6535-5f82-ae2b-6b5b6cece741</option>
+                                
+                                    <option value="249049a0-2ba1-5e64-95ac-2cce7ddfd498">249049a0-2ba1-5e64-95ac-2cce7ddfd498</option>
+                                
+                                    <option value="0569e074-e0df-56d5-892b-92440e57e62a">0569e074-e0df-56d5-892b-92440e57e62a</option>
+                                
+                                    <option value="458b4137-9b1e-5cbd-b640-e6c5ceda3ac9">458b4137-9b1e-5cbd-b640-e6c5ceda3ac9</option>
+                                
+                                    <option value="43cb7958-afe6-56fe-90a2-74fee102d330">43cb7958-afe6-56fe-90a2-74fee102d330</option>
+                                
+                                    <option value="7cb28e50-aa0d-5c79-aae6-c240fba73b68">7cb28e50-aa0d-5c79-aae6-c240fba73b68</option>
+                                
+                                    <option value="a61565a3-9289-5732-b41d-10791181dca4">a61565a3-9289-5732-b41d-10791181dca4</option>
+                                
+                                    <option value="2eb08873-e689-53aa-a0a0-3a2d85671b4d">2eb08873-e689-53aa-a0a0-3a2d85671b4d</option>
+                                
+                                    <option value="16cfc8ed-4137-5c40-9a5d-f13c26750285">16cfc8ed-4137-5c40-9a5d-f13c26750285</option>
+                                
+                                    <option value="96a253e8-26d4-5b36-817d-6d74921c4ed9">96a253e8-26d4-5b36-817d-6d74921c4ed9</option>
+                                
+                                    <option value="97b3821a-2529-597b-8a45-1d4da94a7eea">97b3821a-2529-597b-8a45-1d4da94a7eea</option>
+                                
+                                    <option value="2834dc3c-5061-5cd1-a94e-48f71a93b289">2834dc3c-5061-5cd1-a94e-48f71a93b289</option>
+                                
+                                    <option value="9711e914-5ea5-5f9e-b758-45baf96b2b5f">9711e914-5ea5-5f9e-b758-45baf96b2b5f</option>
+                                
+                                    <option value="d62573dd-af21-5b4e-8533-058f39607dc3">d62573dd-af21-5b4e-8533-058f39607dc3</option>
+                                
+                                    <option value="fa1fc20d-1efa-51f5-a011-020e5456c011">fa1fc20d-1efa-51f5-a011-020e5456c011</option>
+                                
+                                    <option value="2adc6977-85ff-588e-b40e-7c2fdbba930c">2adc6977-85ff-588e-b40e-7c2fdbba930c</option>
+                                
+                                    <option value="63b20469-cc93-54f1-9030-4378472cec8b">63b20469-cc93-54f1-9030-4378472cec8b</option>
+                                
+                                    <option value="c2a42913-294a-52af-b227-df55b39fcd6b">c2a42913-294a-52af-b227-df55b39fcd6b</option>
+                                
+                                    <option value="9527c9e5-cd1b-595c-88dc-1d83b56bc661">9527c9e5-cd1b-595c-88dc-1d83b56bc661</option>
+                                
+                                    <option value="f29aae2d-22e0-5054-b93c-7689cf8e411b">f29aae2d-22e0-5054-b93c-7689cf8e411b</option>
+                                
+                                    <option value="1166ad65-15ff-5479-8cbb-1fc7bad5def7">1166ad65-15ff-5479-8cbb-1fc7bad5def7</option>
+                                
+                                    <option value="e25a23f6-717c-556a-8bba-41cb99ba2876">e25a23f6-717c-556a-8bba-41cb99ba2876</option>
+                                
+                                    <option value="9fdcb3c7-07b5-5a82-99a0-43d6635147e0">9fdcb3c7-07b5-5a82-99a0-43d6635147e0</option>
+                                
+                            </select>
+                        </div>
+                        <div class="col-2 pb-2">
+                            <button type="button" class="btn btn-primary btn-block" onclick="neighbourhoodHighlight({nodes: []});">Reset Selection</button>
+                        </div>
+                    </div>
+                </div>
+            
+            
+              <div id="filter-menu" class="card-header">
+                <div class="row no-gutters">
+                  <div class="col-3 pb-2">
+                    <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            onchange="updateFilter(value, 'item')"
+                            id="select-item"
+                        >
+                        <option value="">Select a network item</option>
+                        <option value="edge">edge</option>
+                        <option value="node">node</option>
+                    </select>
+                  </div>
+                  <div class="col-3 pb-2">
+                    <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            onchange="updateFilter(value, 'property')"
+                            id="select-property"
+                        >
+                        <option value="">Select a property...</option>
+                    </select>
+                  </div>
+                  <div class="col-3 pb-2">
+                    <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            id="select-value"
+                        >
+                        <option value="">Select value(s)...</option>
+                    </select>
+                  </div>
+                  <div class="col-1 pb-2">
+                    <button type="button" class="btn btn-primary btn-block" onclick="highlightFilter(filter);">Filter</button>
+                  </div>
+                  <div class="col-2 pb-2">
+                    <button type="button" class="btn btn-primary btn-block" onclick="clearFilter(true)">Reset Selection</button>
+                  </div>
+                </div>
+              </div>
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+                  new TomSelect("#select-node",{
+                      create: false,
+                      sortField: {
+                          field: "text",
+                          direction: "asc"
+                      }
+                  });
+              
+
+              
+                  // explicitly using onItemAdd and this function as we need to save multiple values
+                  let updateValueFilter = function() {
+                      return function () {
+                      filter['value'].push(arguments[0])
+                      }
+                  }
+
+                  let valueControl = new TomSelect("#select-value",{
+                      maxItems: null,
+                      valueField: 'id',
+                      labelField: 'title',
+                      searchField: 'title',
+                      create: false,
+                      sortField: {
+                          field: "text",
+                          direction: "asc"
+                      },
+                      onItemAdd: updateValueFilter()
+                  });
+
+                  let addValues = function() {
+                      return function () {
+                          // clear the current value options and add the selected attribute values
+                          // tom-select handles duplicates
+                          let selectedProperty = arguments[0];
+                          valueControl.clear();
+                          valueControl.clearOptions();
+                          filter['value'] = []
+                          if (filter['item'] === 'node') {
+                              for (let each in allNodes) {
+                                  valueControl.addOption({
+                                      id:allNodes[each][selectedProperty],
+                                      title:allNodes[each][selectedProperty]
+                                  })
+                              }
+                          }
+                          else if (filter['item'] === 'edge') {
+                              for (let each in allEdges) {
+                                  valueControl.addOption({
+                                      id:allEdges[each][selectedProperty],
+                                      title:allEdges[each][selectedProperty]
+                                  })
+                              }
+                          }
+                      }
+                  };
+
+                  let propControl = new TomSelect("#select-property",{
+                      valueField: 'id',
+                      labelField: 'title',
+                      searchField: 'title',
+                      create: false,
+                      sortField: {
+                          field: "text",
+                          direction: "asc"
+                      },
+                      onItemAdd: addValues()
+                  });
+
+                  let addProperties = function() {
+                      return function () {
+                          // loops through the selected network item and adds the attributes to dropdown
+                          // tom-select handles duplicates
+                          clearFilter(false)
+                          if (arguments[0] === 'edge') {
+                              for (let each in allEdges) {
+                                  if (allEdges.hasOwnProperty(each)) {
+                                      for (let eachProp in allEdges[each]) {
+                                          if (allEdges[each].hasOwnProperty(eachProp)) {
+                                              propControl.addOption({id: eachProp, title: eachProp})
+                                          }
+                                      }
+                                  }
+                              }
+                          }
+                          else if (arguments[0] === 'node') {
+                              for (let each in allNodes) {
+                                  if (allNodes.hasOwnProperty(each)) {
+                                      for (let eachProp in allNodes[each]) {
+                                          if (allNodes[each].hasOwnProperty(eachProp)
+                                              && (eachProp !== 'hidden' && eachProp !== 'savedLabel'
+                                                  && eachProp !== 'hiddenLabel')) {
+                                              propControl.addOption({id: eachProp, title: eachProp})
+
+                                          }
+                                      }
+                                  }
+                              }
+                          }
+                      }
+                  };
+
+                  let itemControl = new TomSelect("#select-item",{
+                      create: false,
+                      sortField:{
+                          field: "text",
+                          direction: "asc"
+                      },
+                      onItemAdd: addProperties()
+                  });
+
+                  function clearFilter(reset) {
+                      // utility function to clear all the selected filter options
+                      // if reset is set to true, the existing filter will be removed
+                      // else, only the dropdown options are cleared
+                      propControl.clear();
+                      propControl.clearOptions();
+                      valueControl.clear();
+                      valueControl.clearOptions();
+                      filter = {
+                          item : '',
+                          property : '',
+                          value : []
+                      }
+                      if (reset) {
+                          itemControl.clear();
+                          filterHighlight({nodes: []})
+                      }
+                  }
+
+                  function updateFilter(value, key) {
+                      // key could be 'item' or 'property' and value is as selected in dropdown
+                      filter[key] = value
+                  }
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#4CAF50", "font": {"color": "white"}, "id": "c3461751-1889-526b-aaf2-ab6ac1bf5c55", "label": "Culture Amont", "shape": "box", "size": 25, "title": "\u003cb\u003eCulture Amont\u003c/b\u003e\u003cbr\u003eType: ProcessNode\u003cbr\u003etype: standard_process\u003cbr\u003ekey: CULTURE"}, {"color": "#4CAF50", "font": {"color": "white"}, "id": "35ddc47e-aeda-5638-ba4d-5bf6ae5952ae", "label": "For\u00e7age Hydroponique", "shape": "box", "size": 25, "title": "\u003cb\u003eFor\u00e7age Hydroponique\u003c/b\u003e\u003cbr\u003eType: ProcessNode\u003cbr\u003etype: standard_process\u003cbr\u003ekey: FORCAGE"}, {"color": "#4CAF50", "font": {"color": "white"}, "id": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18", "label": "Conditionnement", "shape": "box", "size": 25, "title": "\u003cb\u003eConditionnement\u003c/b\u003e\u003cbr\u003eType: ProcessNode\u003cbr\u003etype: standard_process\u003cbr\u003ekey: CONDITIONNEMENT"}, {"color": "#4CAF50", "font": {"color": "white"}, "id": "9b8b58cb-f934-5735-98fd-fe03592149bd", "label": "Logistique Aval", "shape": "box", "size": 25, "title": "\u003cb\u003eLogistique Aval\u003c/b\u003e\u003cbr\u003eType: ProcessNode\u003cbr\u003etype: standard_process\u003cbr\u003ekey: LOGISTIQUE"}, {"color": "#4CAF50", "font": {"color": "white"}, "id": "6b07bbd7-b559-5221-8b1c-a7a751762dcc", "label": "Frais G\u00e9n\u00e9raux / Structur...", "shape": "box", "size": 25, "title": "\u003cb\u003eFrais G\u00e9n\u00e9raux / Structure\u003c/b\u003e\u003cbr\u003eType: ProcessNode\u003cbr\u003etype: standard_process\u003cbr\u003ekey: STRUCTURE"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "084f3853-4cf4-5c1f-9c65-01a61c4797c0", "label": "Gaz naturel", "shape": "dot", "size": 20, "title": "\u003cb\u003eGaz naturel\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: MONETARY_ESTIMATE\u003cbr\u003escope: 1\u003cbr\u003eabc_post: 1\u003cbr\u003eorigin_tx_label: ACHAT GAZ NATUREL"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "f80ef0af-388e-57d8-8f96-5c6b58fa9119", "label": "\u00c9lectricit\u00e9", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u00c9lectricit\u00e9\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 2\u003cbr\u003eabc_post: Achats d\u0027\u00e9nergie\u003cbr\u003eorigin_tx_label: FACTURE ELECTRICITE"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "679213a8-f6a1-510c-818a-cfc08aae1d2a", "label": "Cartons d\u0027emballage", "shape": "dot", "size": 20, "title": "\u003cb\u003eCartons d\u0027emballage\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 3\u003cbr\u003eabc_post: Achats de biens et services (Emballages)\u003cbr\u003eorigin_tx_label: CARTONS D\u0027EMBALLAGE"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "fdfe6bbf-2304-5391-9bde-77991bc6cc44", "label": "Semences Endives", "shape": "dot", "size": 20, "title": "\u003cb\u003eSemences Endives\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 3\u003cbr\u003eabc_post: Achats de produits et services\u003cbr\u003eorigin_tx_label: SEMENCES ENDIVES"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "812243a0-0ed3-526f-af97-5052b7f6c6f7", "label": "Gazole", "shape": "dot", "size": 20, "title": "\u003cb\u003eGazole\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: MONETARY_ESTIMATE\u003cbr\u003escope: 3\u003cbr\u003eabc_post: 11 - Services achet\u00e9s\u003cbr\u003eorigin_tx_label: LOCATION CHARIOT ELEVATEUR"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "178ddeb7-abdc-514e-a3ae-6e5a61cf7519", "label": "Gazole", "shape": "dot", "size": 20, "title": "\u003cb\u003eGazole\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 1\u003cbr\u003eabc_post: Carburants\u003cbr\u003eorigin_tx_label: CARBURANT VEHICULES"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "56a16eed-5e1a-5911-9c08-57da0cce8bde", "label": "Engrais NPK 15-15-15", "shape": "dot", "size": 20, "title": "\u003cb\u003eEngrais NPK 15-15-15\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 3\u003cbr\u003eabc_post: Achats de biens et services\u003cbr\u003eorigin_tx_label: ENGRAIS NPK"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "9512482c-6535-5f82-ae2b-6b5b6cece741", "label": "Film \u00e9tirable palette", "shape": "dot", "size": 20, "title": "\u003cb\u003eFilm \u00e9tirable palette\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 3\u003cbr\u003eabc_post: 19. Achats de produits et services\u003cbr\u003eorigin_tx_label: FILM PLASTIQUE ETIRABLE"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "249049a0-2ba1-5e64-95ac-2cce7ddfd498", "label": "Palettes bois EUR", "shape": "dot", "size": 20, "title": "\u003cb\u003ePalettes bois EUR\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 3\u003cbr\u003eabc_post: Achats de biens et services\u003cbr\u003eorigin_tx_label: PALETTES BOIS"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "0569e074-e0df-56d5-892b-92440e57e62a", "label": "Eau", "shape": "dot", "size": 20, "title": "\u003cb\u003eEau\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 3\u003cbr\u003eabc_post: Achats de biens et services\u003cbr\u003eorigin_tx_label: EAU IRRIGATION"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "458b4137-9b1e-5cbd-b640-e6c5ceda3ac9", "label": "Gazole", "shape": "dot", "size": 20, "title": "\u003cb\u003eGazole\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: MONETARY_ESTIMATE\u003cbr\u003escope: 1\u003cbr\u003eabc_post: Carburants\u003cbr\u003eorigin_tx_label: GNR TRACTEUR"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "43cb7958-afe6-56fe-90a2-74fee102d330", "label": "Gazole", "shape": "dot", "size": 20, "title": "\u003cb\u003eGazole\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: MONETARY_ESTIMATE\u003cbr\u003escope: 3\u003cbr\u003eabc_post: Fret aval\u003cbr\u003eorigin_tx_label: TRANSPORT EXPEDITION"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "7cb28e50-aa0d-5c79-aae6-c240fba73b68", "label": "Herbicide s\u00e9lectif", "shape": "dot", "size": 20, "title": "\u003cb\u003eHerbicide s\u00e9lectif\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 3\u003cbr\u003eabc_post: 1 (Achats de biens et services)\u003cbr\u003eorigin_tx_label: PRODUITS PHYTOSANITAIRES"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "a61565a3-9289-5732-b41d-10791181dca4", "label": "\u00c9lectricit\u00e9", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u00c9lectricit\u00e9\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 3\u003cbr\u003eabc_post: Autres services achet\u00e9s\u003cbr\u003eorigin_tx_label: MAINTENANCE EQUIPEMENTS"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "2eb08873-e689-53aa-a0a0-3a2d85671b4d", "label": "\u00c9lectricit\u00e9", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u00c9lectricit\u00e9\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 2\u003cbr\u003eabc_post: \u00c9nergie\u003cbr\u003eorigin_tx_label: FACTURE ELECTRICITE MAI"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "16cfc8ed-4137-5c40-9a5d-f13c26750285", "label": "Gaz naturel", "shape": "dot", "size": 20, "title": "\u003cb\u003eGaz naturel\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: MONETARY_ESTIMATE\u003cbr\u003escope: 1\u003cbr\u003eabc_post: 1. \u00c9missions directes des sources fixes de combustion\u003cbr\u003eorigin_tx_label: ACHAT GAZ NATUREL MAI"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "96a253e8-26d4-5b36-817d-6d74921c4ed9", "label": "Cartons d\u0027emballage", "shape": "dot", "size": 20, "title": "\u003cb\u003eCartons d\u0027emballage\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 3\u003cbr\u003eabc_post: Achats de produits et services\u003cbr\u003eorigin_tx_label: CARTONS EXPEDITION"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "97b3821a-2529-597b-8a45-1d4da94a7eea", "label": "Eau", "shape": "dot", "size": 20, "title": "\u003cb\u003eEau\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: PHYSICAL_PROOF\u003cbr\u003escope: 3\u003cbr\u003eabc_post: 2\u003cbr\u003eorigin_tx_label: TERREAU FORCAGE"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "2834dc3c-5061-5cd1-a94e-48f71a93b289", "label": "Service d\u0027assurance", "shape": "dot", "size": 20, "title": "\u003cb\u003eService d\u0027assurance\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: MONETARY_ESTIMATE\u003cbr\u003escope: 3\u003cbr\u003eabc_post: Achats de biens et services\u003cbr\u003eorigin_tx_label: ASSURANCE EXPLOITATION"}, {"color": "#2196F3", "font": {"color": "white"}, "id": "9711e914-5ea5-5f9e-b758-45baf96b2b5f", "label": "Services comptables", "shape": "dot", "size": 20, "title": "\u003cb\u003eServices comptables\u003c/b\u003e\u003cbr\u003eType: ResourceNode\u003cbr\u003equality: MONETARY_ESTIMATE\u003cbr\u003escope: 3\u003cbr\u003eabc_post: 6 (Achats de biens et services)\u003cbr\u003eorigin_tx_label: EXPERT COMPTABLE"}, {"color": "#FF9800", "font": {"color": "white"}, "id": "d62573dd-af21-5b4e-8533-058f39607dc3", "label": "Gaz naturel", "shape": "diamond", "size": 15, "title": "\u003cb\u003eGaz naturel\u003c/b\u003e\u003cbr\u003eType: EmissionFactorNode\u003cbr\u003eunit: kgCO2e/kWh PCI\u003cbr\u003ecategory: Combustibles \u003e Fossiles \u003e Gazeux \u003e Gaz naturel\u003cbr\u003euncertainty: 5.0"}, {"color": "#FF9800", "font": {"color": "white"}, "id": "fa1fc20d-1efa-51f5-a011-020e5456c011", "label": "\u00c9lectricit\u00e9 mix moyen", "shape": "diamond", "size": 15, "title": "\u003cb\u003e\u00c9lectricit\u00e9 mix moyen\u003c/b\u003e\u003cbr\u003eType: EmissionFactorNode\u003cbr\u003eunit: kgCO2e/kWh\u003cbr\u003ecategory: Electricit\u00e9 \u003e Mix r\u00e9seau \u00e9lectrique \u003e Autres pays du monde\u003cbr\u003euncertainty: 10.0"}, {"color": "#FF9800", "font": {"color": "white"}, "id": "2adc6977-85ff-588e-b40e-7c2fdbba930c", "label": "Carton", "shape": "diamond", "size": 15, "title": "\u003cb\u003eCarton\u003c/b\u003e\u003cbr\u003eType: EmissionFactorNode\u003cbr\u003eunit: kgCO2e/tonne\u003cbr\u003ecategory: Achats de biens \u003e Papier, carton\u003cbr\u003euncertainty: 20.0"}, {"color": "#FF9800", "font": {"color": "white"}, "id": "63b20469-cc93-54f1-9030-4378472cec8b", "label": "Gazole routier", "shape": "diamond", "size": 15, "title": "\u003cb\u003eGazole routier\u003c/b\u003e\u003cbr\u003eType: EmissionFactorNode\u003cbr\u003eunit: kgCO2e/litre\u003cbr\u003ecategory: Combustibles \u003e Fossiles \u003e Liquides \u003e Usage sources mobiles \u003e Usage routier\u003cbr\u003euncertainty: 10.0"}, {"color": "#FF9800", "font": {"color": "white"}, "id": "c2a42913-294a-52af-b227-df55b39fcd6b", "label": "Gazole non routier", "shape": "diamond", "size": 15, "title": "\u003cb\u003eGazole non routier\u003c/b\u003e\u003cbr\u003eType: EmissionFactorNode\u003cbr\u003eunit: kgCO2e/litre\u003cbr\u003ecategory: Combustibles \u003e Fossiles \u003e Liquides \u003e Usage sources mobiles \u003e Autres usages\u003cbr\u003euncertainty: 10.0"}, {"color": "#FF9800", "font": {"color": "white"}, "id": "9527c9e5-cd1b-595c-88dc-1d83b56bc661", "label": "Engrais binaire NP", "shape": "diamond", "size": 15, "title": "\u003cb\u003eEngrais binaire NP\u003c/b\u003e\u003cbr\u003eType: EmissionFactorNode\u003cbr\u003eunit: kgCO2e/tonne de N\u003cbr\u003ecategory: Achats de biens \u003e Plastiques et produits chimiques \u003e Produits chimiques \u003e Engrais, phytosanitaires... \u003e Engrais et compos\u00e9s azot\u00e9s\u003cbr\u003euncertainty: 30.0"}, {"color": "#FF9800", "font": {"color": "white"}, "id": "f29aae2d-22e0-5054-b93c-7689cf8e411b", "label": "Eau de reseau", "shape": "diamond", "size": 15, "title": "\u003cb\u003eEau de reseau\u003c/b\u003e\u003cbr\u003eType: EmissionFactorNode\u003cbr\u003eunit: kgCO2e/m\u00b3\u003cbr\u003ecategory: Achats de biens \u003e Eau,  traitement et distribution d\u0027eau\u003cbr\u003euncertainty: 11.0"}, {"color": "#FF9800", "font": {"color": "white"}, "id": "1166ad65-15ff-5479-8cbb-1fc7bad5def7", "label": "Herbicide", "shape": "diamond", "size": 15, "title": "\u003cb\u003eHerbicide\u003c/b\u003e\u003cbr\u003eType: EmissionFactorNode\u003cbr\u003eunit: kgCO2e/kg de mati\u00e8re active\u003cbr\u003ecategory: Achats de biens \u003e Plastiques et produits chimiques \u003e Produits chimiques \u003e Engrais, phytosanitaires... \u003e Phytosanitaires\u003cbr\u003euncertainty: 50.0"}, {"color": "#FF9800", "font": {"color": "white"}, "id": "e25a23f6-717c-556a-8bba-41cb99ba2876", "label": "Assurance, r\u00e9assurance, r...", "shape": "diamond", "size": 15, "title": "\u003cb\u003eAssurance, r\u00e9assurance, retraites (hors s\u00e9curit\u00e9 sociale) \u2013 2023\u003c/b\u003e\u003cbr\u003eType: EmissionFactorNode\u003cbr\u003eunit: kgCO2e/keuro (2023) HT\u003cbr\u003ecategory: Achats de services \u003e Ratios mon\u00e9taires\u003cbr\u003euncertainty: 80.0"}, {"color": "#FF9800", "font": {"color": "white"}, "id": "9fdcb3c7-07b5-5a82-99a0-43d6635147e0", "label": "Services juridiques et co...", "shape": "diamond", "size": 15, "title": "\u003cb\u003eServices juridiques et comptables/ services des si\u00e8ges sociaux/ conseil de gestion - 2023\u003c/b\u003e\u003cbr\u003eType: EmissionFactorNode\u003cbr\u003eunit: kgCO2e/keuro (2023) HT\u003cbr\u003ecategory: Achats de services \u003e Ratios mon\u00e9taires\u003cbr\u003euncertainty: 80.0"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#9E9E9E", "from": "084f3853-4cf4-5c1f-9c65-01a61c4797c0", "label": "4500.00 EUR", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 084f3853-4cf4-5c1f-9c65-01a61c4797c0\u003cbr\u003etarget: 6b07bbd7-b559-5221-8b1c-a7a751762dcc\u003cbr\u003equantity: 4500.0\u003cbr\u003eunit: EUR", "to": "6b07bbd7-b559-5221-8b1c-a7a751762dcc", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "084f3853-4cf4-5c1f-9c65-01a61c4797c0", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 084f3853-4cf4-5c1f-9c65-01a61c4797c0\u003cbr\u003etarget: d62573dd-af21-5b4e-8533-058f39607dc3\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [gaz naturel]\u003cbr\u003efallback_uncertainty: 5.0", "to": "d62573dd-af21-5b4e-8533-058f39607dc3", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "f80ef0af-388e-57d8-8f96-5c6b58fa9119", "label": "6000.00 kWh", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: f80ef0af-388e-57d8-8f96-5c6b58fa9119\u003cbr\u003etarget: 6b07bbd7-b559-5221-8b1c-a7a751762dcc\u003cbr\u003equantity: 6000.0\u003cbr\u003eunit: kWh", "to": "6b07bbd7-b559-5221-8b1c-a7a751762dcc", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "f80ef0af-388e-57d8-8f96-5c6b58fa9119", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: f80ef0af-388e-57d8-8f96-5c6b58fa9119\u003cbr\u003etarget: fa1fc20d-1efa-51f5-a011-020e5456c011\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [\u00e9lectricit\u00e9]\u003cbr\u003efallback_uncertainty: 10.0", "to": "fa1fc20d-1efa-51f5-a011-020e5456c011", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "679213a8-f6a1-510c-818a-cfc08aae1d2a", "label": "2000.00 kg", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 679213a8-f6a1-510c-818a-cfc08aae1d2a\u003cbr\u003etarget: 8a8c57a6-2cef-588e-8f1f-08acaef5ab18\u003cbr\u003equantity: 2000.0\u003cbr\u003eunit: kg", "to": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "679213a8-f6a1-510c-818a-cfc08aae1d2a", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 679213a8-f6a1-510c-818a-cfc08aae1d2a\u003cbr\u003etarget: 2adc6977-85ff-588e-b40e-7c2fdbba930c\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [carton]\u003cbr\u003efallback_uncertainty: 20.0", "to": "2adc6977-85ff-588e-b40e-7c2fdbba930c", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "fdfe6bbf-2304-5391-9bde-77991bc6cc44", "label": "150.00 kg", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: fdfe6bbf-2304-5391-9bde-77991bc6cc44\u003cbr\u003etarget: c3461751-1889-526b-aaf2-ab6ac1bf5c55\u003cbr\u003equantity: 150.0\u003cbr\u003eunit: kg", "to": "c3461751-1889-526b-aaf2-ab6ac1bf5c55", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "812243a0-0ed3-526f-af97-5052b7f6c6f7", "label": "500.00 EUR", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 812243a0-0ed3-526f-af97-5052b7f6c6f7\u003cbr\u003etarget: 9b8b58cb-f934-5735-98fd-fe03592149bd\u003cbr\u003equantity: 500.0\u003cbr\u003eunit: EUR", "to": "9b8b58cb-f934-5735-98fd-fe03592149bd", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "812243a0-0ed3-526f-af97-5052b7f6c6f7", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 812243a0-0ed3-526f-af97-5052b7f6c6f7\u003cbr\u003etarget: 63b20469-cc93-54f1-9030-4378472cec8b\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Context: Transport \u2192 Gazole Routier\u003cbr\u003efallback_uncertainty: 10.0", "to": "63b20469-cc93-54f1-9030-4378472cec8b", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "178ddeb7-abdc-514e-a3ae-6e5a61cf7519", "label": "414.00 L", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 178ddeb7-abdc-514e-a3ae-6e5a61cf7519\u003cbr\u003etarget: 6b07bbd7-b559-5221-8b1c-a7a751762dcc\u003cbr\u003equantity: 414.0\u003cbr\u003eunit: L", "to": "6b07bbd7-b559-5221-8b1c-a7a751762dcc", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "178ddeb7-abdc-514e-a3ae-6e5a61cf7519", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 178ddeb7-abdc-514e-a3ae-6e5a61cf7519\u003cbr\u003etarget: c2a42913-294a-52af-b227-df55b39fcd6b\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Context: Agriculture \u2192 GNR\u003cbr\u003efallback_uncertainty: 10.0", "to": "c2a42913-294a-52af-b227-df55b39fcd6b", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "56a16eed-5e1a-5911-9c08-57da0cce8bde", "label": "800.00 kg", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 56a16eed-5e1a-5911-9c08-57da0cce8bde\u003cbr\u003etarget: c3461751-1889-526b-aaf2-ab6ac1bf5c55\u003cbr\u003equantity: 800.0\u003cbr\u003eunit: kg", "to": "c3461751-1889-526b-aaf2-ab6ac1bf5c55", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "56a16eed-5e1a-5911-9c08-57da0cce8bde", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 56a16eed-5e1a-5911-9c08-57da0cce8bde\u003cbr\u003etarget: 9527c9e5-cd1b-595c-88dc-1d83b56bc661\u003cbr\u003econfidence_score: 0.7121381246076417\u003cbr\u003ematching_rule: Semantic Search (Medium)\u003cbr\u003efallback_uncertainty: 30.0", "to": "9527c9e5-cd1b-595c-88dc-1d83b56bc661", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "9512482c-6535-5f82-ae2b-6b5b6cece741", "label": "120.00 kg", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 9512482c-6535-5f82-ae2b-6b5b6cece741\u003cbr\u003etarget: 8a8c57a6-2cef-588e-8f1f-08acaef5ab18\u003cbr\u003equantity: 120.0\u003cbr\u003eunit: kg", "to": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "249049a0-2ba1-5e64-95ac-2cce7ddfd498", "label": "200.00 kg", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 249049a0-2ba1-5e64-95ac-2cce7ddfd498\u003cbr\u003etarget: 8a8c57a6-2cef-588e-8f1f-08acaef5ab18\u003cbr\u003equantity: 200.0\u003cbr\u003eunit: kg", "to": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "0569e074-e0df-56d5-892b-92440e57e62a", "label": "850.00 m\u00b3", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 0569e074-e0df-56d5-892b-92440e57e62a\u003cbr\u003etarget: c3461751-1889-526b-aaf2-ab6ac1bf5c55\u003cbr\u003equantity: 850.0\u003cbr\u003eunit: m\u00b3", "to": "c3461751-1889-526b-aaf2-ab6ac1bf5c55", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "0569e074-e0df-56d5-892b-92440e57e62a", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 0569e074-e0df-56d5-892b-92440e57e62a\u003cbr\u003etarget: f29aae2d-22e0-5054-b93c-7689cf8e411b\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [eau]\u003cbr\u003efallback_uncertainty: 11.0", "to": "f29aae2d-22e0-5054-b93c-7689cf8e411b", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "458b4137-9b1e-5cbd-b640-e6c5ceda3ac9", "label": "1450.00 EUR", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 458b4137-9b1e-5cbd-b640-e6c5ceda3ac9\u003cbr\u003etarget: c3461751-1889-526b-aaf2-ab6ac1bf5c55\u003cbr\u003equantity: 1450.0\u003cbr\u003eunit: EUR", "to": "c3461751-1889-526b-aaf2-ab6ac1bf5c55", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "458b4137-9b1e-5cbd-b640-e6c5ceda3ac9", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 458b4137-9b1e-5cbd-b640-e6c5ceda3ac9\u003cbr\u003etarget: c2a42913-294a-52af-b227-df55b39fcd6b\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Context: Agriculture \u2192 GNR\u003cbr\u003efallback_uncertainty: 10.0", "to": "c2a42913-294a-52af-b227-df55b39fcd6b", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "43cb7958-afe6-56fe-90a2-74fee102d330", "label": "3500.00 EUR", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 43cb7958-afe6-56fe-90a2-74fee102d330\u003cbr\u003etarget: 9b8b58cb-f934-5735-98fd-fe03592149bd\u003cbr\u003equantity: 3500.0\u003cbr\u003eunit: EUR", "to": "9b8b58cb-f934-5735-98fd-fe03592149bd", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "43cb7958-afe6-56fe-90a2-74fee102d330", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 43cb7958-afe6-56fe-90a2-74fee102d330\u003cbr\u003etarget: 63b20469-cc93-54f1-9030-4378472cec8b\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Context: Transport \u2192 Gazole Routier\u003cbr\u003efallback_uncertainty: 10.0", "to": "63b20469-cc93-54f1-9030-4378472cec8b", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "7cb28e50-aa0d-5c79-aae6-c240fba73b68", "label": "25.00 kg", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 7cb28e50-aa0d-5c79-aae6-c240fba73b68\u003cbr\u003etarget: c3461751-1889-526b-aaf2-ab6ac1bf5c55\u003cbr\u003equantity: 25.0\u003cbr\u003eunit: kg", "to": "c3461751-1889-526b-aaf2-ab6ac1bf5c55", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "7cb28e50-aa0d-5c79-aae6-c240fba73b68", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 7cb28e50-aa0d-5c79-aae6-c240fba73b68\u003cbr\u003etarget: 1166ad65-15ff-5479-8cbb-1fc7bad5def7\u003cbr\u003econfidence_score: 0.7987052371159046\u003cbr\u003ematching_rule: Semantic Search (Medium)\u003cbr\u003efallback_uncertainty: 50.0", "to": "1166ad65-15ff-5479-8cbb-1fc7bad5def7", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "a61565a3-9289-5732-b41d-10791181dca4", "label": "6000.00 kWh", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: a61565a3-9289-5732-b41d-10791181dca4\u003cbr\u003etarget: 6b07bbd7-b559-5221-8b1c-a7a751762dcc\u003cbr\u003equantity: 6000.0\u003cbr\u003eunit: kWh", "to": "6b07bbd7-b559-5221-8b1c-a7a751762dcc", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "a61565a3-9289-5732-b41d-10791181dca4", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: a61565a3-9289-5732-b41d-10791181dca4\u003cbr\u003etarget: fa1fc20d-1efa-51f5-a011-020e5456c011\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [\u00e9lectricit\u00e9]\u003cbr\u003efallback_uncertainty: 10.0", "to": "fa1fc20d-1efa-51f5-a011-020e5456c011", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "2eb08873-e689-53aa-a0a0-3a2d85671b4d", "label": "6000.00 kWh", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 2eb08873-e689-53aa-a0a0-3a2d85671b4d\u003cbr\u003etarget: 6b07bbd7-b559-5221-8b1c-a7a751762dcc\u003cbr\u003equantity: 6000.0\u003cbr\u003eunit: kWh", "to": "6b07bbd7-b559-5221-8b1c-a7a751762dcc", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "2eb08873-e689-53aa-a0a0-3a2d85671b4d", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 2eb08873-e689-53aa-a0a0-3a2d85671b4d\u003cbr\u003etarget: fa1fc20d-1efa-51f5-a011-020e5456c011\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [\u00e9lectricit\u00e9]\u003cbr\u003efallback_uncertainty: 10.0", "to": "fa1fc20d-1efa-51f5-a011-020e5456c011", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "16cfc8ed-4137-5c40-9a5d-f13c26750285", "label": "3800.00 EUR", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 16cfc8ed-4137-5c40-9a5d-f13c26750285\u003cbr\u003etarget: 6b07bbd7-b559-5221-8b1c-a7a751762dcc\u003cbr\u003equantity: 3800.0\u003cbr\u003eunit: EUR", "to": "6b07bbd7-b559-5221-8b1c-a7a751762dcc", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "16cfc8ed-4137-5c40-9a5d-f13c26750285", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 16cfc8ed-4137-5c40-9a5d-f13c26750285\u003cbr\u003etarget: d62573dd-af21-5b4e-8533-058f39607dc3\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [gaz naturel]\u003cbr\u003efallback_uncertainty: 5.0", "to": "d62573dd-af21-5b4e-8533-058f39607dc3", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "96a253e8-26d4-5b36-817d-6d74921c4ed9", "label": "2000.00 kg", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 96a253e8-26d4-5b36-817d-6d74921c4ed9\u003cbr\u003etarget: 8a8c57a6-2cef-588e-8f1f-08acaef5ab18\u003cbr\u003equantity: 2000.0\u003cbr\u003eunit: kg", "to": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "96a253e8-26d4-5b36-817d-6d74921c4ed9", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 96a253e8-26d4-5b36-817d-6d74921c4ed9\u003cbr\u003etarget: 2adc6977-85ff-588e-b40e-7c2fdbba930c\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [carton]\u003cbr\u003efallback_uncertainty: 20.0", "to": "2adc6977-85ff-588e-b40e-7c2fdbba930c", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "97b3821a-2529-597b-8a45-1d4da94a7eea", "label": "3.00 Tonnes", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 97b3821a-2529-597b-8a45-1d4da94a7eea\u003cbr\u003etarget: c3461751-1889-526b-aaf2-ab6ac1bf5c55\u003cbr\u003equantity: 3.0\u003cbr\u003eunit: Tonnes", "to": "c3461751-1889-526b-aaf2-ab6ac1bf5c55", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "97b3821a-2529-597b-8a45-1d4da94a7eea", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 97b3821a-2529-597b-8a45-1d4da94a7eea\u003cbr\u003etarget: f29aae2d-22e0-5054-b93c-7689cf8e411b\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [eau]\u003cbr\u003efallback_uncertainty: 11.0", "to": "f29aae2d-22e0-5054-b93c-7689cf8e411b", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "2834dc3c-5061-5cd1-a94e-48f71a93b289", "label": "4200.00 EUR", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 2834dc3c-5061-5cd1-a94e-48f71a93b289\u003cbr\u003etarget: 6b07bbd7-b559-5221-8b1c-a7a751762dcc\u003cbr\u003equantity: 4200.0\u003cbr\u003eunit: EUR", "to": "6b07bbd7-b559-5221-8b1c-a7a751762dcc", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "2834dc3c-5061-5cd1-a94e-48f71a93b289", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 2834dc3c-5061-5cd1-a94e-48f71a93b289\u003cbr\u003etarget: e25a23f6-717c-556a-8bba-41cb99ba2876\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [assurance]\u003cbr\u003efallback_uncertainty: 80.0", "to": "e25a23f6-717c-556a-8bba-41cb99ba2876", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "9711e914-5ea5-5f9e-b758-45baf96b2b5f", "label": "1800.00 EUR", "title": "\u003cb\u003edefault\u003c/b\u003e\u003cbr\u003esource: 9711e914-5ea5-5f9e-b758-45baf96b2b5f\u003cbr\u003etarget: 6b07bbd7-b559-5221-8b1c-a7a751762dcc\u003cbr\u003equantity: 1800.0\u003cbr\u003eunit: EUR", "to": "6b07bbd7-b559-5221-8b1c-a7a751762dcc", "width": 2}, {"arrows": "to", "color": "#9E9E9E", "from": "9711e914-5ea5-5f9e-b758-45baf96b2b5f", "label": "", "title": "\u003cb\u003eMappedEdge\u003c/b\u003e\u003cbr\u003esource: 9711e914-5ea5-5f9e-b758-45baf96b2b5f\u003cbr\u003etarget: 9fdcb3c7-07b5-5a82-99a0-43d6635147e0\u003cbr\u003econfidence_score: 1.0\u003cbr\u003ematching_rule: Priority Rule [comptab]\u003cbr\u003efallback_uncertainty: 80.0", "to": "9fdcb3c7-07b5-5a82-99a0-43d6635147e0", "width": 2}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "barnesHut": {
+            "avoidOverlap": 0,
+            "centralGravity": 0.3,
+            "damping": 0.5,
+            "gravitationalConstant": -5000,
+            "springConstant": 0.01,
+            "springLength": 200
+        },
+        "enabled": true,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+                    network.on("selectNode", neighbourhoodHighlight);
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

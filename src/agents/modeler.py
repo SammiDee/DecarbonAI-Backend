@@ -84,13 +84,14 @@ class ModelerAgent:
                     # Match found by Supplier Name!
                     logger.info(f"Supplier match: '{tx.supplier_name}' <-> '{doc.supplier_name}'")
                     
-                    # Ideally check Date or Amount if available
+                    # Check Amount if available (optional validation)
                     if doc.amount_eur and doc.amount_eur > 0 and tx.amount:
                         delta = abs(tx.amount - doc.amount_eur)
                         if delta / (doc.amount_eur + 0.01) > 0.10:
-                            # Amount mismatch > 10%, maybe different bill?
-                            # For POC, if supplier matches, we usually assume it's the right flow.
-                            continue
+                            # Amount mismatch > 10%, might be different bill
+                            # But for POC, if supplier matches, still return it
+                            pass
+                    
                     return doc
                 
             # 2. Check Amount Match (Fallback if supplier name fuzzy/missing)

@@ -2,6 +2,7 @@ import logging
 import sys
 import os
 import json
+import pickle
 
 # Ensure project root is in path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -147,7 +148,21 @@ def run_pipeline():
     logger.info(f"❓ User Query: {query}")
     logger.info(f"💬 Analyst Answer: {response.get('answer')}")
 
+    # ---------------------------------------------------------
+    # SAVE GRAPH SNAPSHOT (for visualization)
+    # ---------------------------------------------------------
+    graph_path = "data/graph_snapshot.pkl"
+    with open(graph_path, "wb") as f:
+        pickle.dump(state["graph_snapshot"], f)
+    logger.info(f"💾 Graph snapshot saved to {graph_path}")
+
     logger.info("🏁 Pipeline Finished Successfully.")
+    
+    return state  # Return for programmatic access
+
+def main():
+    """Entry point for the pipeline."""
+    return run_pipeline()
 
 if __name__ == "__main__":
-    run_pipeline()
+    main()

@@ -292,8 +292,8 @@ class IngestionAgent:
                 # Safe amount extraction
                 amt = data.get("total_amount_ht")
                 if amt is None:
-                    amt = 0.0
-                
+                     amt = 0.0
+
                 doc = PhysicalDocument(
                     origin_file_uri=file_path,
                     document_type=doc_type,

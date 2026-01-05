@@ -20,6 +20,73 @@ logger = logging.getLogger(__name__)
 MODEL_NAME = "gemini-2.5-flash"
 LOCATION = "europe-west9"
 
+# --- Unit Conversion Constants ---
+# NPK Fertilizer nitrogen content (typical values)
+NPK_NITROGEN_CONTENT = {
+    "15-15-15": 0.15,  # 15% nitrogen
+    "20-20-20": 0.20,
+    "10-10-10": 0.10,
+    "17-17-17": 0.17,
+    "npk": 0.15,  # Default assumption
+}
+
+
+def _apply_unit_conversion(quantity: float, resource_unit: str, factor_unit: str, resource_label: str) -> float:
+    """
+    Apply unit conversions to ensure quantity matches factor unit.
+    
+    Handles:
+    - EUR → k€ (keuro) conversion for monetary factors
+    - kg → tonne conversion for mass factors  
+    - Fertilizer NPK → N (nitrogen) conversion (special case)
+    
+    Returns adjusted quantity ready for multiplication with factor.
+    """
+    adjusted_qty = quantity
+    resource_unit_lower = resource_unit.lower()
+    factor_unit_lower = factor_unit.lower()
+    resource_label_lower = resource_label.lower()
+    
+    # SPECIAL CASE: Fertilizer NPK → Nitrogen conversion
+    # Must be checked FIRST as it overrides standard mass conversion
+    # Factor unit contains "tonne de N" or "kg d'azote"
+    if "tonne de n" in factor_unit_lower or "azote" in factor_unit_lower:
+        # Detect NPK type from resource label
+        n_content = 0.15  # Default 15% nitrogen
+        
+        for npk_pattern, content in NPK_NITROGEN_CONTENT.items():
+            if npk_pattern in resource_label_lower:
+                n_content = content
+                break
+        
+        # Convert total fertilizer weight to nitrogen weight
+        # Formula: kg_fertilizer × %N / 1000 = tonne de N
+        if resource_unit_lower == "kg":
+            nitrogen_tonnes = (quantity * n_content) / 1000.0
+        elif resource_unit_lower in ["t", "tonne", "tonnes"]:
+            nitrogen_tonnes = quantity * n_content
+        else:
+            nitrogen_tonnes = (quantity * n_content) / 1000.0  # Assume kg
+        
+        logger.info(f"   🌱 Fertilizer conversion: {quantity:.2f} {resource_unit} NPK (N={n_content*100:.0f}%) → {nitrogen_tonnes:.4f} tonne de N")
+        return nitrogen_tonnes
+    
+    # 1. Monetary conversion: EUR → keuro
+    # Factor unit: "kgCO2e/keuro (2023) HT" but resource is in EUR
+    if "keuro" in factor_unit_lower and resource_unit_lower in ["eur", "euro", "euros", "€"]:
+        adjusted_qty = quantity / 1000.0  # Convert EUR to k€
+        logger.info(f"   💱 Currency conversion: {quantity:.2f} EUR → {adjusted_qty:.4f} k€")
+        return adjusted_qty
+    
+    # 2. Mass conversion: kg → tonne (for non-fertilizer items)
+    if "tonne" in factor_unit_lower and resource_unit_lower == "kg":
+        adjusted_qty = quantity / 1000.0  # Convert kg to tonnes
+        logger.info(f"   ⚖️ Mass conversion: {quantity:.2f} kg → {adjusted_qty:.4f} tonnes")
+        return adjusted_qty
+    
+    return adjusted_qty
+
+
 def calculate_carbon_and_traverse(graph_wrapper: CarbonGraph) -> List[Dict[str, Any]]:
     """
     Traverses the graph to find Resource -> MappedTo -> Factor.
@@ -104,7 +171,13 @@ def calculate_carbon_and_traverse(graph_wrapper: CarbonGraph) -> List[Dict[str, 
                 factor_val = getattr(mapped_factor, 'factor_value', 0.0)
                 if factor_val is None: factor_val = 0.0 # Safety
                 
-                carbon_val = qty * float(factor_val)
+                # Get factor unit for conversion logic
+                factor_unit = getattr(mapped_factor, 'properties', {}).get('unit', '')
+                
+                # Apply unit conversions before calculation
+                adjusted_qty = _apply_unit_conversion(qty, unit, factor_unit, res_node.label)
+                
+                carbon_val = adjusted_qty * float(factor_val)
                 
                 # 3. Create Carbon Node
                 # "Carbon from {Resource}"

@@ -52,7 +52,9 @@ L'IA doit respecter scrupuleusement cette arborescence :
 │   │   ├── ingestion.py    # Document AI Handler
 │   │   ├── modeler.py      # Flux builder
 │   │   ├── mapper.py       # Emission Factor mapping logic
-│   │   └── auditor.py      # Report generation
+│   │   ├── auditor.py      # Report generation
+│   │   ├── gap_detector.py # Knowledge Gap Detection (NEW)
+│   │   └── enrichment.py   # AI Enrichment & Smart Questions (NEW)
 │   └── utils/              # Shared logic (units, loggers)
 ├── scripts/                # Utility scripts (Data profiling, migrations)
 ├── tests/                  # Unit & Integration tests
@@ -75,6 +77,10 @@ L'IA doit respecter scrupuleusement cette arborescence :
 | **Emission Factor (FE)** | Donnée externe (ADEME) convertissant un Flux en Impact. Doit être versionnée (UUID). |
 | **Carbon Node** | Nœud résultant portant la valeur **kgCO2e** (Equivalent CO2), relié à un Flux et un FE. |
 | **Audit Trace** | L'historique immuable : "Qui a transformé Candidate A en Flux B avec le FE C ?" |
+| **Knowledge Gap** | Process ou Ressource sans données de flux suffisantes (orphelin dans le graphe). |
+| **Data Quality** | Niveau de fiabilité d'un flux : `PHYSICAL_PROOF` > `USER_INPUT` > `AI_ESTIMATE` > `BENCHMARK`. |
+| **Smart Question** | Question générée par l'IA pour combler un gap, progressive et contextualisée. |
+| **AI Enrichment** | Estimation IA basée sur benchmarks sectoriels, avec incertitude explicite. |
 
 ---
 
@@ -96,6 +102,7 @@ Le système est un graphe d'états. L'objet `AgentState` est passé entre tous l
 1.  **Core Pipeline :** `Start` -> `IngestionAgent` -> `FluxBuilderAgent` -> `EmissionMapperAgent` -> `AuditorAgent`.
 2.  **Visualization Sync :** L'`AuditorAgent` génère un "Read Model" (JSON optimisé) stocké pour l'UI (Dashboard & Sankey).
 3.  **Interaction Loop (Chat) :** `User Query` -> `API Gateway` -> `AnalystAgent (Read-Only)` -> `Response`.
+4.  **Gap Resolution Loop (NEW V1.2) :** `GapDetector` -> `SmartQuestions` -> `UserResponse` -> `AIEnrichment` -> `UserValidation` -> `GraphUpdate`.
 
 ---
 
@@ -178,7 +185,7 @@ L'entrée du système. Doit être capable de digérer le chaos des fichiers clie
     1.  Rapport d'anomalies (Interne).
     2.  Fichiers JSON statiques pour le Frontend ("Read Model").
 
-### E. Agent Analyste (The "Chat with Data" Brain) - *NOUVEAU*
+### E. Agent Analyste (The "Chat with Data" Brain)
 * **Rôle :** Assistant conversationnel ESG pour l'utilisateur final.
 * **Responsabilité :**
     * Interpréter les questions en langage naturel (ex: "Pourquoi mon Scope 3 augmente ?").
@@ -186,6 +193,67 @@ L'entrée du système. Doit être capable de digérer le chaos des fichiers clie
     * **Context Injection :** Reçoit la vue actuelle de l'utilisateur (le JSON affiché) pour donner des réponses contextuelles.
 * **Entrées :** Prompt utilisateur + Contexte de données (JSON).
 * **Sorties :** Réponse textuelle explicative + Suggestion d'actions (Liens vers graphiques).
+
+### F. Agent Gap Detector (The Proactive Brain) - *NOUVEAU V1.2*
+* **Rôle :** Scanner le Knowledge Graph pour identifier les "trous" de données et orchestrer leur résolution.
+* **Principe Clé :** Le cerveau doit faire **95% du travail** ; l'utilisateur ne répond qu'à des questions simples.
+* **Workflow :**
+
+    1.  **Graph Scanning :**
+        * Parcourt tous les `ProcessNode` et calcule leur "coverage score" (% de flux attendus présents).
+        * Identifie les processus **orphelins** (0 flux entrant, ex: "Forçage Hydroponique").
+        * Priorise par **impact estimé** (les process énergivores d'abord).
+
+    2.  **Gap Classification :**
+        * Pour chaque gap, détermine le **type de données manquantes** :
+            * `ENERGY` : Électricité, Gaz, Fioul
+            * `MATERIALS` : Intrants, Emballages
+            * `TRANSPORT` : Fret amont/aval
+            * `SERVICES` : Prestations externes
+
+    3.  **Smart Question Generation :**
+        * Génère des questions **progressives** (du simple au précis) :
+            * **Niveau 1 (Oui/Non):** "Le process de Forçage utilise-t-il une source d'énergie ?"
+            * **Niveau 2 (Choix):** "Laquelle ? [Électricité / Gaz / Autre]"
+            * **Niveau 3 (Quantité):** "Avez-vous une estimation ? [avec aide contextuelle]"
+        * Fournit des **indices sectoriels** (ex: "Pour 500m² de forçage, typiquement 40-60 MWh/an").
+
+* **Sortie :** Liste de `GapReport` avec questions priorisées.
+
+### G. Agent Enrichment (The AI Researcher) - *NOUVEAU V1.2*
+* **Rôle :** Proposer des estimations intelligentes basées sur les réponses utilisateur et les benchmarks sectoriels.
+* **Responsabilité :**
+    * **Research Mode :** Quand l'utilisateur fournit un indice (nom de machine, fournisseur), rechercher :
+        * Consommations typiques du secteur (ADEME, Agribalyse)
+        * Spécifications fabricant si disponibles
+        * Ratios de benchmarking
+    * **Proposal Generation :** Générer une proposition avec :
+        * Valeur estimée
+        * Intervalle d'incertitude (±X%)
+        * Source de l'estimation
+        * Score de confiance
+    * **Auditability :** Toute estimation est flaggée `AI_ESTIMATE` et peut être upgradée vers `PHYSICAL_PROOF` si l'utilisateur uploade une facture.
+
+* **Workflow Proposal :**
+```
+User: "On utilise des pompes de circulation et du chauffage au gaz"
+     ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ AI ENRICHMENT                                                    │
+├─────────────────────────────────────────────────────────────────┤
+│ 1. Context: Forçage Hydroponique, Endives, ~500m²               │
+│ 2. Lookup: "Forçage endives: 80-120 kWh/m²/cycle, 4-5 cycles"   │
+│ 3. Estimate:                                                     │
+│    - Électricité (pompes): 25,000 kWh/an ± 30%                  │
+│    - Gaz (chauffage): 75,000 kWh/an ± 25%                       │
+│ 4. Proposal: "Je propose d'ajouter ces flux estimés."           │
+└─────────────────────────────────────────────────────────────────┘
+     ↓
+User: [✓ Confirmer] / [✎ Modifier] / [✗ Rejeter]
+```
+
+* **Entrées :** Réponses utilisateur + Contexte du gap + Knowledge Base sectorielle.
+* **Sorties :** `EnrichmentProposal` (valeurs, incertitudes, sources).
 
 ---
 
@@ -261,6 +329,227 @@ Ces endpoints servent des données pré-calculées (JSON) pour éviter de requê
     * Input: `{ "question": "...", "context_view": "dashboard_main" }`
     * Process: Invoke Agent Analyste avec le Read Model.
     * Output: `{ "answer": "...", "data_refs": [...] }`
+
+### E. Interactive Gap Resolution (NEW V1.2)
+Ces endpoints permettent au cerveau de détecter les trous et d'interagir avec l'utilisateur pour les combler.
+
+* `GET /api/gaps`:
+    * Retourne la liste des process avec données manquantes, triés par priorité.
+    * Output: `{ gaps: [{ process_id, process_name, severity, coverage_score, missing_types }] }`
+
+* `GET /api/gaps/{process_id}/questions`:
+    * Génère les questions intelligentes pour combler ce gap.
+    * Output: `{ questions: [{ id, level, text, type, options?, hint? }] }`
+
+* `POST /api/gaps/{process_id}/answer`:
+    * Enregistre la réponse utilisateur à une question.
+    * Input: `{ question_id: "q1", answer: "electricity" | true | 25000 }`
+    * Output: `{ next_question: {...} | null, can_propose: boolean }`
+
+* `POST /api/gaps/{process_id}/propose`:
+    * L'IA génère une proposition basée sur les réponses collectées.
+    * Output: `{ proposals: [{ resource, quantity, unit, factor, co2_estimate, uncertainty, source }] }`
+
+* `POST /api/gaps/{process_id}/validate`:
+    * L'utilisateur confirme/modifie/rejette une proposition.
+    * Input: `{ proposal_id, action: "confirm" | "modify" | "reject", modified_value? }`
+    * Output: `{ success, graph_updated, new_node_id? }`
+
+* `POST /api/gaps/{process_id}/upload-proof`:
+    * Upload d'un document preuve pour améliorer la qualité de données.
+    * Input: `multipart/form-data (PDF/Image)`
+    * Output: `{ success, extracted_data, data_quality: "PHYSICAL_PROOF" }`
+
+---
+
+## 10. Interactive Gap Resolution System (NEW V1.2)
+
+### A. Vue d'Ensemble
+
+Le système détecte proactivement les "trous" dans le Knowledge Graph et guide l'utilisateur pour les combler avec un minimum d'effort.
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    BOUCLE INTERACTIVE                                │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐             │
+│  │   DETECT    │───▶│    ASK      │───▶│   ENRICH    │             │
+│  │   (Gaps)    │    │  (Smart Q)  │    │  (AI + Web) │             │
+│  └─────────────┘    └─────────────┘    └─────────────┘             │
+│        ▲                                      │                      │
+│        │            ┌─────────────┐           │                      │
+│        └────────────│   UPDATE    │◀──────────┘                      │
+│                     │   (Graph)   │                                  │
+│                     └─────────────┘                                  │
+│                           ▲                                          │
+│                     ┌─────────────┐                                  │
+│                     │   VALIDATE  │  ← USER (Confirm / Modify)      │
+│                     │   (Human)   │                                  │
+│                     └─────────────┘                                  │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### B. Data Quality Levels
+
+Chaque flux dans le graphe porte un niveau de qualité qui affecte l'incertitude du calcul carbone :
+
+| Niveau | Icône | Incertitude | Source | Upgradable |
+|--------|-------|-------------|--------|------------|
+| `PHYSICAL_PROOF` | ✅ | 5-10% | Facture/BL uploadé | Non (max) |
+| `USER_INPUT` | ✏️ | 15-20% | Saisie utilisateur validée | Oui → PHYSICAL_PROOF |
+| `AI_ESTIMATE` | 🤖 | 25-40% | Estimation IA (benchmark) | Oui → USER_INPUT |
+| `BENCHMARK` | 📊 | 30-50% | Ratio sectoriel ADEME | Oui → AI_ESTIMATE |
+| `MISSING` | ❌ | 100% | Pas de donnée | Oui → BENCHMARK |
+
+### C. Smart Questions Philosophy: "AI Does 95% of the Work"
+
+**Principe Clé :** L'utilisateur ne doit jamais répondre à une question ouverte. L'IA propose, l'utilisateur valide.
+
+#### Avant de poser une question, l'IA DOIT :
+
+1. **Analyser le contexte du graphe :**
+   - Surfaces déclarées (ex: 500m² de forçage)
+   - Autres ressources déjà mappées
+   - Localisation géographique (mix électrique)
+
+2. **Rechercher des benchmarks sectoriels :**
+   - ADEME guides sectoriels
+   - Agribalyse ratios agricoles
+   - Données historiques similaires
+
+3. **Calculer une estimation pré-remplie :**
+   - Valeur centrale + intervalle d'incertitude
+   - Source explicite de l'estimation
+
+#### Question Flow Amélioré :
+
+```
+❌ MAUVAIS (Question vague):
+   "Le process 'Forçage Hydroponique' utilise-t-il une source d'énergie ?"
+   
+✅ BON (Proposition contextualisée):
+   "🔍 Analyse effectuée pour 'Forçage Hydroponique':
+   
+   📊 Contexte détecté:
+   • Surface estimée: ~500m² (basé sur production 80t endives)
+   • Méthode: Hydroponique (pompes + chauffage)
+   
+   💡 Benchmark ADEME Agriculture:
+   • Électricité pompes: 80-120 kWh/m²/cycle × 4 cycles = 160-480 kWh/m²/an
+   • Chauffage gaz: 150-200 kWh/m²/an (hiver Nord France)
+   
+   📋 Proposition:
+   ┌─────────────────────────────────────────────────────┐
+   │ Électricité (pompes circulation): 40 000 kWh/an    │
+   │ Gaz naturel (chauffage):          75 000 kWh/an    │
+   │ Incertitude: ±30%                                  │
+   │ Source: Benchmark ADEME Maraîchage 2023            │
+   └─────────────────────────────────────────────────────┘
+   
+   [✓ Confirmer] [✎ Ajuster les valeurs] [📎 J'ai une facture]"
+```
+
+#### Context Gathering Pipeline :
+
+```python
+# Avant de générer une question, l'agent exécute:
+context = {
+    # 1. Données du graphe
+    "surfaces": graph.get_related_surfaces(process_id),
+    "production_volume": graph.get_sales_volume(),  # ex: 80t endives
+    "existing_energy": graph.get_energy_flows(process_id),
+    "location": graph.get_site_location(),  # Nord France
+    
+    # 2. Benchmarks sectoriels (lookup ADEME/Agribalyse)
+    "sector_benchmarks": lookup_benchmarks(
+        sector="AGRICULTURE_LEGUMES",
+        process_type="FORCAGE_HYDRO",
+        metric="energy_per_m2"
+    ),
+    
+    # 3. Inférences possibles
+    "inferred_surface": production_volume / yield_per_m2,  # 80t / 160kg/m² = 500m²
+    "inferred_consumption": inferred_surface * benchmark_kwh_per_m2,
+}
+```
+
+#### Smart Question Templates (Contextualisées) :
+
+```yaml
+# Template ENERGY avec contexte obligatoire
+energy_proposal:
+  context_required:
+    - inferred_surface_m2
+    - benchmark_range_kwh
+    - location_context
+    
+  text_template: |
+    🔍 **Analyse: {process_name}**
+    
+    📊 Ce que nous avons détecté:
+    {context_summary}
+    
+    💡 Estimation basée sur {benchmark_source}:
+    {proposals_table}
+    
+    ❓ Ces valeurs correspondent-elles à votre réalité ?
+    
+  response_options:
+    - type: "confirm"
+      label: "✓ Oui, ces estimations sont correctes"
+    - type: "adjust"
+      label: "✎ Non, je veux ajuster"
+      follow_up: "quantity_input"
+    - type: "upload"
+      label: "📎 J'ai une facture exacte"
+      follow_up: "file_upload"
+    - type: "reject"
+      label: "✗ Ce process n'utilise pas d'énergie"
+```
+
+### D. UI Components Requis (Frontend)
+
+1. **Gap Dashboard Widget**
+   - Liste des process avec indicateur de couverture (progress bar)
+   - Badge de sévérité (CRITICAL / MEDIUM / LOW)
+   - Call-to-action "Compléter les données"
+
+2. **Question Flow Interface**
+   - Interface chat-like pour les Q&A
+   - Questions progressives avec contexte
+   - Aide inline (benchmarks, exemples)
+
+3. **Proposal Cards**
+   - Affichage des propositions IA
+   - Boutons Confirmer / Modifier / Rejeter
+   - Détail de la source et de l'incertitude
+
+4. **Document Upload Zone**
+   - Drag & drop pour preuves
+   - Preview et extraction automatique
+   - Mise à jour du niveau de qualité
+
+### E. Graph Schema Extensions
+
+Nouveaux champs sur `ResourceNode` et `FlowEdge` :
+
+```python
+class FlowEdge(BaseEdge):
+    # ... existing fields ...
+    
+    # NEW: Data Quality Tracking
+    data_quality: Literal["PHYSICAL_PROOF", "USER_INPUT", "AI_ESTIMATE", "BENCHMARK", "MISSING"]
+    uncertainty: float  # 0.0 to 1.0
+    source_reference: str  # URI to proof document or "user_input_{timestamp}" or "ai_estimate_{model}"
+    
+    # NEW: Audit Trail for Human Decisions
+    validated_by: Optional[str]  # user_id
+    validated_at: Optional[datetime]
+    original_ai_proposal: Optional[Dict]  # For audit: what did the AI suggest?
+```
+
 ---
 
 ## 11. Process Configuration Scalability (Note)
@@ -272,3 +561,85 @@ Pour le POC "Endives", la liste des processus standards (`CULTURE`, `FORCAGE`, `
 Lors de l'industrialisation ou de l'extension à d'autres domaines :
 1.  **Dynamic Config :** Cette configuration devra être externalisée (YAML par client ou Table Database).
 2.  **AI Generation :** Les processus pourront être pré-générés par le LLM à partir du secteur d'activité de l'entreprise (ex: "BTP" -> "Chantier A", "Bureau d'études", etc.) avant d'être validés par l'expert.
+
+---
+
+## 12. Roadmap & Points d'Amélioration
+
+### A. Améliorations Court-Terme (V1.1)
+
+#### 1. AI Keyword Generator pour Facteurs d'Émission
+**Problème actuel :** Certains items (Film plastique, Palettes, Semences) ne trouvent pas de correspondance dans la base ADEME car les libellés comptables ne matchent pas sémantiquement.
+
+**Solution proposée :**
+* **Fallback AI Keywords :** Quand le mapper sémantique échoue (score < 0.70), invoquer un LLM pour générer une liste de mots-clés alternatifs basés sur :
+  - Le libellé comptable original
+  - Le nom du fournisseur (contexte métier)
+  - La catégorie de compte (6xx = achats, etc.)
+* **Prompt exemple :**
+  ```
+  "Film étirable palette" chez "RAJA SA" (compte 60611 Emballages)
+  → Génère 5 mots-clés ADEME potentiels: ["polyéthylène", "film plastique", "emballage plastique", "PEBD", "stretch"]
+  ```
+* **Multi-pass Search :** Relancer la recherche sémantique avec chaque mot-clé jusqu'à trouver un match > 0.70.
+
+#### 2. Conversion d'Unités Avancée
+* **NPK Dynamique :** Extraire automatiquement le ratio N-P-K du libellé (ex: "15-15-15" → 15% N).
+* **Support des unités composées :** `t.km`, `passager.km`, `m².an`.
+
+### B. Améliorations Moyen-Terme (V2.0)
+
+#### 1. Base de Facteurs d'Émission Enrichie (DecarbonAI FE Database)
+**Constat :** La Base Carbone ADEME présente des lacunes :
+* Facteurs manquants pour certains intrants agricoles spécifiques
+* Granularité insuffisante (ex: pas de distinction "Carton recyclé" vs "Carton vierge")
+* Unités parfois incohérentes ou complexes (`kgCO2e/tonne de N` vs `kgCO2e/kg d'engrais`)
+
+**Solution V2 :**
+1. **Hybrid Knowledge Base :**
+   - ADEME Base Carbone (base)
+   - Agribalyse (compléments agricoles)
+   - Ecoinvent (industrie, si licence)
+   - **DecarbonAI Custom Factors** : Facteurs calculés/validés par nos experts
+
+2. **Factor Curation Pipeline :**
+   - Détection automatique des "trous" (ressources non-mappées)
+   - Proposition de facteurs par l'IA (avec sources bibliographiques)
+   - Validation humaine obligatoire avant ajout à la base
+
+3. **Factor Quality Score :**
+   - `A` : Source officielle (ADEME, GHG Protocol)
+   - `B` : Source scientifique validée (Papers, LCA databases)
+   - `C` : Estimation IA (avec incertitude élevée, flaggé pour audit)
+
+#### 2. Feedback Loop & Learning
+* **User Corrections :** Quand un utilisateur corrige un mapping, stocker la correction pour améliorer les futures prédictions.
+* **Sector-Specific Fine-tuning :** Créer des embeddings spécialisés par secteur (Agriculture, BTP, Services).
+
+### C. Améliorations Long-Terme (V3.0)
+
+#### 1. Real-Time Emission Tracking
+* Connexion directe aux systèmes comptables (API Sage, Cegid, etc.)
+* Calcul carbone automatique à chaque nouvelle écriture
+
+#### 2. Predictive Carbon Budgeting
+* Projection des émissions futures basée sur l'historique
+* Alertes proactives si dépassement du budget carbone
+
+#### 3. Supply Chain Integration
+* Collecte automatisée des données Scope 3 fournisseurs
+* Scoring carbone des fournisseurs pour aide à la décision achats
+
+---
+
+## 14. Known Limitations (POC)
+
+| Limitation | Impact | Workaround Actuel | Résolution V1.2 |
+|------------|--------|-------------------|-----------------|
+| **Facteurs ADEME incomplets** | ~15% de ressources non-mappées | Estimation monétaire (k€) en fallback | AI Keyword Generator |
+| **Unités complexes** | Erreurs de calcul possibles | Conversions hardcodées dans Auditor | Unit Conversion Engine |
+| **Matching fournisseur** | Dépend de la qualité des libellés | Fuzzy matching bidirectionnel | ✅ Implémenté |
+| **Mono-site** | Pas de multi-établissement | Tous les flux → "Main Site" | Multi-site V2.0 |
+| **Année fixe** | Facteurs 2023 uniquement | Priority rules avec year_priority | ✅ Implémenté |
+| **Process orphelins** | Données incomplètes (ex: Forçage) | Manuel | ✅ Gap Detection System V1.2 |
+| **Contexte fournisseur** | Gazole routier vs non-routier | Hardcodé | ✅ Context-Aware Mapping |

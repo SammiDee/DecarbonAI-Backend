@@ -1,0 +1,801 @@
+{
+  "metadata": {
+    "generated_at": "2026-01-05T11:40:13.254643",
+    "node_count": 35,
+    "edge_count": 37,
+    "source": "DecarbonAI POC"
+  },
+  "nodes": [
+    {
+      "id": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+      "type": "ProcessNode",
+      "label": "Culture Amont",
+      "properties": {
+        "type": "standard_process",
+        "key": "CULTURE"
+      }
+    },
+    {
+      "id": "35ddc47e-aeda-5638-ba4d-5bf6ae5952ae",
+      "type": "ProcessNode",
+      "label": "Forçage Hydroponique",
+      "properties": {
+        "type": "standard_process",
+        "key": "FORCAGE"
+      }
+    },
+    {
+      "id": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18",
+      "type": "ProcessNode",
+      "label": "Conditionnement",
+      "properties": {
+        "type": "standard_process",
+        "key": "CONDITIONNEMENT"
+      }
+    },
+    {
+      "id": "9b8b58cb-f934-5735-98fd-fe03592149bd",
+      "type": "ProcessNode",
+      "label": "Logistique Aval",
+      "properties": {
+        "type": "standard_process",
+        "key": "LOGISTIQUE"
+      }
+    },
+    {
+      "id": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+      "type": "ProcessNode",
+      "label": "Frais Généraux / Structure",
+      "properties": {
+        "type": "standard_process",
+        "key": "STRUCTURE"
+      }
+    },
+    {
+      "id": "084f3853-4cf4-5c1f-9c65-01a61c4797c0",
+      "type": "ResourceNode",
+      "label": "Gaz naturel",
+      "properties": {
+        "quality": "MONETARY_ESTIMATE",
+        "scope": "1",
+        "abc_post": "1",
+        "origin_tx_label": "ACHAT GAZ NATUREL"
+      }
+    },
+    {
+      "id": "f80ef0af-388e-57d8-8f96-5c6b58fa9119",
+      "type": "ResourceNode",
+      "label": "Électricité",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "2",
+        "abc_post": "Achats d'énergie",
+        "origin_tx_label": "FACTURE ELECTRICITE"
+      }
+    },
+    {
+      "id": "679213a8-f6a1-510c-818a-cfc08aae1d2a",
+      "type": "ResourceNode",
+      "label": "Cartons d'emballage",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "3",
+        "abc_post": "Achats de biens et services (Emballages)",
+        "origin_tx_label": "CARTONS D'EMBALLAGE"
+      }
+    },
+    {
+      "id": "fdfe6bbf-2304-5391-9bde-77991bc6cc44",
+      "type": "ResourceNode",
+      "label": "Semences Endives",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "3",
+        "abc_post": "Achats de produits et services",
+        "origin_tx_label": "SEMENCES ENDIVES"
+      }
+    },
+    {
+      "id": "812243a0-0ed3-526f-af97-5052b7f6c6f7",
+      "type": "ResourceNode",
+      "label": "Gazole",
+      "properties": {
+        "quality": "MONETARY_ESTIMATE",
+        "scope": "3",
+        "abc_post": "11 - Services achetés",
+        "origin_tx_label": "LOCATION CHARIOT ELEVATEUR"
+      }
+    },
+    {
+      "id": "178ddeb7-abdc-514e-a3ae-6e5a61cf7519",
+      "type": "ResourceNode",
+      "label": "Gazole",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "1",
+        "abc_post": "Carburants",
+        "origin_tx_label": "CARBURANT VEHICULES"
+      }
+    },
+    {
+      "id": "56a16eed-5e1a-5911-9c08-57da0cce8bde",
+      "type": "ResourceNode",
+      "label": "Engrais NPK 15-15-15",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "3",
+        "abc_post": "Achats de biens et services",
+        "origin_tx_label": "ENGRAIS NPK"
+      }
+    },
+    {
+      "id": "9512482c-6535-5f82-ae2b-6b5b6cece741",
+      "type": "ResourceNode",
+      "label": "Film étirable palette",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "3",
+        "abc_post": "19. Achats de produits et services",
+        "origin_tx_label": "FILM PLASTIQUE ETIRABLE"
+      }
+    },
+    {
+      "id": "249049a0-2ba1-5e64-95ac-2cce7ddfd498",
+      "type": "ResourceNode",
+      "label": "Palettes bois EUR",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "3",
+        "abc_post": "Achats de biens et services",
+        "origin_tx_label": "PALETTES BOIS"
+      }
+    },
+    {
+      "id": "0569e074-e0df-56d5-892b-92440e57e62a",
+      "type": "ResourceNode",
+      "label": "Eau",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "3",
+        "abc_post": "Achats de biens et services",
+        "origin_tx_label": "EAU IRRIGATION"
+      }
+    },
+    {
+      "id": "458b4137-9b1e-5cbd-b640-e6c5ceda3ac9",
+      "type": "ResourceNode",
+      "label": "Gazole",
+      "properties": {
+        "quality": "MONETARY_ESTIMATE",
+        "scope": "1",
+        "abc_post": "Carburants",
+        "origin_tx_label": "GNR TRACTEUR"
+      }
+    },
+    {
+      "id": "43cb7958-afe6-56fe-90a2-74fee102d330",
+      "type": "ResourceNode",
+      "label": "Gazole",
+      "properties": {
+        "quality": "MONETARY_ESTIMATE",
+        "scope": "3",
+        "abc_post": "Fret aval",
+        "origin_tx_label": "TRANSPORT EXPEDITION"
+      }
+    },
+    {
+      "id": "7cb28e50-aa0d-5c79-aae6-c240fba73b68",
+      "type": "ResourceNode",
+      "label": "Herbicide sélectif",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "3",
+        "abc_post": "1 (Achats de biens et services)",
+        "origin_tx_label": "PRODUITS PHYTOSANITAIRES"
+      }
+    },
+    {
+      "id": "a61565a3-9289-5732-b41d-10791181dca4",
+      "type": "ResourceNode",
+      "label": "Électricité",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "3",
+        "abc_post": "Autres services achetés",
+        "origin_tx_label": "MAINTENANCE EQUIPEMENTS"
+      }
+    },
+    {
+      "id": "2eb08873-e689-53aa-a0a0-3a2d85671b4d",
+      "type": "ResourceNode",
+      "label": "Électricité",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "2",
+        "abc_post": "Énergie",
+        "origin_tx_label": "FACTURE ELECTRICITE MAI"
+      }
+    },
+    {
+      "id": "16cfc8ed-4137-5c40-9a5d-f13c26750285",
+      "type": "ResourceNode",
+      "label": "Gaz naturel",
+      "properties": {
+        "quality": "MONETARY_ESTIMATE",
+        "scope": "1",
+        "abc_post": "1. Émissions directes des sources fixes de combustion",
+        "origin_tx_label": "ACHAT GAZ NATUREL MAI"
+      }
+    },
+    {
+      "id": "96a253e8-26d4-5b36-817d-6d74921c4ed9",
+      "type": "ResourceNode",
+      "label": "Cartons d'emballage",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "3",
+        "abc_post": "Achats de produits et services",
+        "origin_tx_label": "CARTONS EXPEDITION"
+      }
+    },
+    {
+      "id": "97b3821a-2529-597b-8a45-1d4da94a7eea",
+      "type": "ResourceNode",
+      "label": "Eau",
+      "properties": {
+        "quality": "PHYSICAL_PROOF",
+        "scope": "3",
+        "abc_post": "2",
+        "origin_tx_label": "TERREAU FORCAGE"
+      }
+    },
+    {
+      "id": "2834dc3c-5061-5cd1-a94e-48f71a93b289",
+      "type": "ResourceNode",
+      "label": "Service d'assurance",
+      "properties": {
+        "quality": "MONETARY_ESTIMATE",
+        "scope": "3",
+        "abc_post": "Achats de biens et services",
+        "origin_tx_label": "ASSURANCE EXPLOITATION"
+      }
+    },
+    {
+      "id": "9711e914-5ea5-5f9e-b758-45baf96b2b5f",
+      "type": "ResourceNode",
+      "label": "Services comptables",
+      "properties": {
+        "quality": "MONETARY_ESTIMATE",
+        "scope": "3",
+        "abc_post": "6 (Achats de biens et services)",
+        "origin_tx_label": "EXPERT COMPTABLE"
+      }
+    },
+    {
+      "id": "d62573dd-af21-5b4e-8533-058f39607dc3",
+      "type": "EmissionFactorNode",
+      "label": "Gaz naturel",
+      "properties": {
+        "unit": "kgCO2e/kWh PCI",
+        "category": "Combustibles > Fossiles > Gazeux > Gaz naturel",
+        "uncertainty": "5.0"
+      }
+    },
+    {
+      "id": "fa1fc20d-1efa-51f5-a011-020e5456c011",
+      "type": "EmissionFactorNode",
+      "label": "Électricité mix moyen",
+      "properties": {
+        "unit": "kgCO2e/kWh",
+        "category": "Electricité > Mix réseau électrique > Autres pays du monde",
+        "uncertainty": "10.0"
+      }
+    },
+    {
+      "id": "2adc6977-85ff-588e-b40e-7c2fdbba930c",
+      "type": "EmissionFactorNode",
+      "label": "Carton",
+      "properties": {
+        "unit": "kgCO2e/tonne",
+        "category": "Achats de biens > Papier, carton",
+        "uncertainty": "20.0"
+      }
+    },
+    {
+      "id": "63b20469-cc93-54f1-9030-4378472cec8b",
+      "type": "EmissionFactorNode",
+      "label": "Gazole routier",
+      "properties": {
+        "unit": "kgCO2e/litre",
+        "category": "Combustibles > Fossiles > Liquides > Usage sources mobiles > Usage routier",
+        "uncertainty": "10.0"
+      }
+    },
+    {
+      "id": "c2a42913-294a-52af-b227-df55b39fcd6b",
+      "type": "EmissionFactorNode",
+      "label": "Gazole non routier",
+      "properties": {
+        "unit": "kgCO2e/litre",
+        "category": "Combustibles > Fossiles > Liquides > Usage sources mobiles > Autres usages",
+        "uncertainty": "10.0"
+      }
+    },
+    {
+      "id": "9527c9e5-cd1b-595c-88dc-1d83b56bc661",
+      "type": "EmissionFactorNode",
+      "label": "Engrais binaire NP",
+      "properties": {
+        "unit": "kgCO2e/tonne de N",
+        "category": "Achats de biens > Plastiques et produits chimiques > Produits chimiques > Engrais, phytosanitaires... > Engrais et composés azotés",
+        "uncertainty": "30.0"
+      }
+    },
+    {
+      "id": "f29aae2d-22e0-5054-b93c-7689cf8e411b",
+      "type": "EmissionFactorNode",
+      "label": "Eau de reseau",
+      "properties": {
+        "unit": "kgCO2e/m³",
+        "category": "Achats de biens > Eau,  traitement et distribution d'eau",
+        "uncertainty": "11.0"
+      }
+    },
+    {
+      "id": "1166ad65-15ff-5479-8cbb-1fc7bad5def7",
+      "type": "EmissionFactorNode",
+      "label": "Herbicide",
+      "properties": {
+        "unit": "kgCO2e/kg de matière active",
+        "category": "Achats de biens > Plastiques et produits chimiques > Produits chimiques > Engrais, phytosanitaires... > Phytosanitaires",
+        "uncertainty": "50.0"
+      }
+    },
+    {
+      "id": "e25a23f6-717c-556a-8bba-41cb99ba2876",
+      "type": "EmissionFactorNode",
+      "label": "Assurance, réassurance, retraites (hors sécurité sociale) – 2023",
+      "properties": {
+        "unit": "kgCO2e/keuro (2023) HT",
+        "category": "Achats de services > Ratios monétaires",
+        "uncertainty": "80.0"
+      }
+    },
+    {
+      "id": "9fdcb3c7-07b5-5a82-99a0-43d6635147e0",
+      "type": "EmissionFactorNode",
+      "label": "Services juridiques et comptables/ services des sièges sociaux/ conseil de gestion - 2023",
+      "properties": {
+        "unit": "kgCO2e/keuro (2023) HT",
+        "category": "Achats de services > Ratios monétaires",
+        "uncertainty": "80.0"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "084f3853-4cf4-5c1f-9c65-01a61c4797c0",
+      "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "084f3853-4cf4-5c1f-9c65-01a61c4797c0",
+        "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+        "quantity": "4500.0",
+        "unit": "EUR"
+      }
+    },
+    {
+      "source": "084f3853-4cf4-5c1f-9c65-01a61c4797c0",
+      "target": "d62573dd-af21-5b4e-8533-058f39607dc3",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "084f3853-4cf4-5c1f-9c65-01a61c4797c0",
+        "target": "d62573dd-af21-5b4e-8533-058f39607dc3",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [gaz naturel]",
+        "fallback_uncertainty": "5.0"
+      }
+    },
+    {
+      "source": "f80ef0af-388e-57d8-8f96-5c6b58fa9119",
+      "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "f80ef0af-388e-57d8-8f96-5c6b58fa9119",
+        "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+        "quantity": "6000.0",
+        "unit": "kWh"
+      }
+    },
+    {
+      "source": "f80ef0af-388e-57d8-8f96-5c6b58fa9119",
+      "target": "fa1fc20d-1efa-51f5-a011-020e5456c011",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "f80ef0af-388e-57d8-8f96-5c6b58fa9119",
+        "target": "fa1fc20d-1efa-51f5-a011-020e5456c011",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [électricité]",
+        "fallback_uncertainty": "10.0"
+      }
+    },
+    {
+      "source": "679213a8-f6a1-510c-818a-cfc08aae1d2a",
+      "target": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "679213a8-f6a1-510c-818a-cfc08aae1d2a",
+        "target": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18",
+        "quantity": "2000.0",
+        "unit": "kg"
+      }
+    },
+    {
+      "source": "679213a8-f6a1-510c-818a-cfc08aae1d2a",
+      "target": "2adc6977-85ff-588e-b40e-7c2fdbba930c",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "679213a8-f6a1-510c-818a-cfc08aae1d2a",
+        "target": "2adc6977-85ff-588e-b40e-7c2fdbba930c",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [carton]",
+        "fallback_uncertainty": "20.0"
+      }
+    },
+    {
+      "source": "fdfe6bbf-2304-5391-9bde-77991bc6cc44",
+      "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "fdfe6bbf-2304-5391-9bde-77991bc6cc44",
+        "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+        "quantity": "150.0",
+        "unit": "kg"
+      }
+    },
+    {
+      "source": "812243a0-0ed3-526f-af97-5052b7f6c6f7",
+      "target": "9b8b58cb-f934-5735-98fd-fe03592149bd",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "812243a0-0ed3-526f-af97-5052b7f6c6f7",
+        "target": "9b8b58cb-f934-5735-98fd-fe03592149bd",
+        "quantity": "500.0",
+        "unit": "EUR"
+      }
+    },
+    {
+      "source": "812243a0-0ed3-526f-af97-5052b7f6c6f7",
+      "target": "63b20469-cc93-54f1-9030-4378472cec8b",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "812243a0-0ed3-526f-af97-5052b7f6c6f7",
+        "target": "63b20469-cc93-54f1-9030-4378472cec8b",
+        "confidence_score": "1.0",
+        "matching_rule": "Context: Transport → Gazole Routier",
+        "fallback_uncertainty": "10.0"
+      }
+    },
+    {
+      "source": "178ddeb7-abdc-514e-a3ae-6e5a61cf7519",
+      "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "178ddeb7-abdc-514e-a3ae-6e5a61cf7519",
+        "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+        "quantity": "414.0",
+        "unit": "L"
+      }
+    },
+    {
+      "source": "178ddeb7-abdc-514e-a3ae-6e5a61cf7519",
+      "target": "c2a42913-294a-52af-b227-df55b39fcd6b",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "178ddeb7-abdc-514e-a3ae-6e5a61cf7519",
+        "target": "c2a42913-294a-52af-b227-df55b39fcd6b",
+        "confidence_score": "1.0",
+        "matching_rule": "Context: Agriculture → GNR",
+        "fallback_uncertainty": "10.0"
+      }
+    },
+    {
+      "source": "56a16eed-5e1a-5911-9c08-57da0cce8bde",
+      "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "56a16eed-5e1a-5911-9c08-57da0cce8bde",
+        "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+        "quantity": "800.0",
+        "unit": "kg"
+      }
+    },
+    {
+      "source": "56a16eed-5e1a-5911-9c08-57da0cce8bde",
+      "target": "9527c9e5-cd1b-595c-88dc-1d83b56bc661",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "56a16eed-5e1a-5911-9c08-57da0cce8bde",
+        "target": "9527c9e5-cd1b-595c-88dc-1d83b56bc661",
+        "confidence_score": "0.7121381246076417",
+        "matching_rule": "Semantic Search (Medium)",
+        "fallback_uncertainty": "30.0"
+      }
+    },
+    {
+      "source": "9512482c-6535-5f82-ae2b-6b5b6cece741",
+      "target": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "9512482c-6535-5f82-ae2b-6b5b6cece741",
+        "target": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18",
+        "quantity": "120.0",
+        "unit": "kg"
+      }
+    },
+    {
+      "source": "249049a0-2ba1-5e64-95ac-2cce7ddfd498",
+      "target": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "249049a0-2ba1-5e64-95ac-2cce7ddfd498",
+        "target": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18",
+        "quantity": "200.0",
+        "unit": "kg"
+      }
+    },
+    {
+      "source": "0569e074-e0df-56d5-892b-92440e57e62a",
+      "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "0569e074-e0df-56d5-892b-92440e57e62a",
+        "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+        "quantity": "850.0",
+        "unit": "m³"
+      }
+    },
+    {
+      "source": "0569e074-e0df-56d5-892b-92440e57e62a",
+      "target": "f29aae2d-22e0-5054-b93c-7689cf8e411b",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "0569e074-e0df-56d5-892b-92440e57e62a",
+        "target": "f29aae2d-22e0-5054-b93c-7689cf8e411b",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [eau]",
+        "fallback_uncertainty": "11.0"
+      }
+    },
+    {
+      "source": "458b4137-9b1e-5cbd-b640-e6c5ceda3ac9",
+      "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "458b4137-9b1e-5cbd-b640-e6c5ceda3ac9",
+        "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+        "quantity": "1450.0",
+        "unit": "EUR"
+      }
+    },
+    {
+      "source": "458b4137-9b1e-5cbd-b640-e6c5ceda3ac9",
+      "target": "c2a42913-294a-52af-b227-df55b39fcd6b",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "458b4137-9b1e-5cbd-b640-e6c5ceda3ac9",
+        "target": "c2a42913-294a-52af-b227-df55b39fcd6b",
+        "confidence_score": "1.0",
+        "matching_rule": "Context: Agriculture → GNR",
+        "fallback_uncertainty": "10.0"
+      }
+    },
+    {
+      "source": "43cb7958-afe6-56fe-90a2-74fee102d330",
+      "target": "9b8b58cb-f934-5735-98fd-fe03592149bd",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "43cb7958-afe6-56fe-90a2-74fee102d330",
+        "target": "9b8b58cb-f934-5735-98fd-fe03592149bd",
+        "quantity": "3500.0",
+        "unit": "EUR"
+      }
+    },
+    {
+      "source": "43cb7958-afe6-56fe-90a2-74fee102d330",
+      "target": "63b20469-cc93-54f1-9030-4378472cec8b",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "43cb7958-afe6-56fe-90a2-74fee102d330",
+        "target": "63b20469-cc93-54f1-9030-4378472cec8b",
+        "confidence_score": "1.0",
+        "matching_rule": "Context: Transport → Gazole Routier",
+        "fallback_uncertainty": "10.0"
+      }
+    },
+    {
+      "source": "7cb28e50-aa0d-5c79-aae6-c240fba73b68",
+      "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "7cb28e50-aa0d-5c79-aae6-c240fba73b68",
+        "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+        "quantity": "25.0",
+        "unit": "kg"
+      }
+    },
+    {
+      "source": "7cb28e50-aa0d-5c79-aae6-c240fba73b68",
+      "target": "1166ad65-15ff-5479-8cbb-1fc7bad5def7",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "7cb28e50-aa0d-5c79-aae6-c240fba73b68",
+        "target": "1166ad65-15ff-5479-8cbb-1fc7bad5def7",
+        "confidence_score": "0.7987052371159046",
+        "matching_rule": "Semantic Search (Medium)",
+        "fallback_uncertainty": "50.0"
+      }
+    },
+    {
+      "source": "a61565a3-9289-5732-b41d-10791181dca4",
+      "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "a61565a3-9289-5732-b41d-10791181dca4",
+        "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+        "quantity": "6000.0",
+        "unit": "kWh"
+      }
+    },
+    {
+      "source": "a61565a3-9289-5732-b41d-10791181dca4",
+      "target": "fa1fc20d-1efa-51f5-a011-020e5456c011",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "a61565a3-9289-5732-b41d-10791181dca4",
+        "target": "fa1fc20d-1efa-51f5-a011-020e5456c011",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [électricité]",
+        "fallback_uncertainty": "10.0"
+      }
+    },
+    {
+      "source": "2eb08873-e689-53aa-a0a0-3a2d85671b4d",
+      "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "2eb08873-e689-53aa-a0a0-3a2d85671b4d",
+        "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+        "quantity": "6000.0",
+        "unit": "kWh"
+      }
+    },
+    {
+      "source": "2eb08873-e689-53aa-a0a0-3a2d85671b4d",
+      "target": "fa1fc20d-1efa-51f5-a011-020e5456c011",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "2eb08873-e689-53aa-a0a0-3a2d85671b4d",
+        "target": "fa1fc20d-1efa-51f5-a011-020e5456c011",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [électricité]",
+        "fallback_uncertainty": "10.0"
+      }
+    },
+    {
+      "source": "16cfc8ed-4137-5c40-9a5d-f13c26750285",
+      "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "16cfc8ed-4137-5c40-9a5d-f13c26750285",
+        "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+        "quantity": "3800.0",
+        "unit": "EUR"
+      }
+    },
+    {
+      "source": "16cfc8ed-4137-5c40-9a5d-f13c26750285",
+      "target": "d62573dd-af21-5b4e-8533-058f39607dc3",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "16cfc8ed-4137-5c40-9a5d-f13c26750285",
+        "target": "d62573dd-af21-5b4e-8533-058f39607dc3",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [gaz naturel]",
+        "fallback_uncertainty": "5.0"
+      }
+    },
+    {
+      "source": "96a253e8-26d4-5b36-817d-6d74921c4ed9",
+      "target": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "96a253e8-26d4-5b36-817d-6d74921c4ed9",
+        "target": "8a8c57a6-2cef-588e-8f1f-08acaef5ab18",
+        "quantity": "2000.0",
+        "unit": "kg"
+      }
+    },
+    {
+      "source": "96a253e8-26d4-5b36-817d-6d74921c4ed9",
+      "target": "2adc6977-85ff-588e-b40e-7c2fdbba930c",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "96a253e8-26d4-5b36-817d-6d74921c4ed9",
+        "target": "2adc6977-85ff-588e-b40e-7c2fdbba930c",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [carton]",
+        "fallback_uncertainty": "20.0"
+      }
+    },
+    {
+      "source": "97b3821a-2529-597b-8a45-1d4da94a7eea",
+      "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "97b3821a-2529-597b-8a45-1d4da94a7eea",
+        "target": "c3461751-1889-526b-aaf2-ab6ac1bf5c55",
+        "quantity": "3.0",
+        "unit": "Tonnes"
+      }
+    },
+    {
+      "source": "97b3821a-2529-597b-8a45-1d4da94a7eea",
+      "target": "f29aae2d-22e0-5054-b93c-7689cf8e411b",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "97b3821a-2529-597b-8a45-1d4da94a7eea",
+        "target": "f29aae2d-22e0-5054-b93c-7689cf8e411b",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [eau]",
+        "fallback_uncertainty": "11.0"
+      }
+    },
+    {
+      "source": "2834dc3c-5061-5cd1-a94e-48f71a93b289",
+      "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "2834dc3c-5061-5cd1-a94e-48f71a93b289",
+        "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+        "quantity": "4200.0",
+        "unit": "EUR"
+      }
+    },
+    {
+      "source": "2834dc3c-5061-5cd1-a94e-48f71a93b289",
+      "target": "e25a23f6-717c-556a-8bba-41cb99ba2876",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "2834dc3c-5061-5cd1-a94e-48f71a93b289",
+        "target": "e25a23f6-717c-556a-8bba-41cb99ba2876",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [assurance]",
+        "fallback_uncertainty": "80.0"
+      }
+    },
+    {
+      "source": "9711e914-5ea5-5f9e-b758-45baf96b2b5f",
+      "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+      "type": "UNKNOWN",
+      "properties": {
+        "source": "9711e914-5ea5-5f9e-b758-45baf96b2b5f",
+        "target": "6b07bbd7-b559-5221-8b1c-a7a751762dcc",
+        "quantity": "1800.0",
+        "unit": "EUR"
+      }
+    },
+    {
+      "source": "9711e914-5ea5-5f9e-b758-45baf96b2b5f",
+      "target": "9fdcb3c7-07b5-5a82-99a0-43d6635147e0",
+      "type": "MappedEdge",
+      "properties": {
+        "source": "9711e914-5ea5-5f9e-b758-45baf96b2b5f",
+        "target": "9fdcb3c7-07b5-5a82-99a0-43d6635147e0",
+        "confidence_score": "1.0",
+        "matching_rule": "Priority Rule [comptab]",
+        "fallback_uncertainty": "80.0"
+      }
+    }
+  ]
+}

@@ -1,16 +1,18 @@
 process,resource_name,resource_qty,resource_unit,factor_name,factor_value,computed_co2,factor_category
 Unknown Process,Gaz naturel,4500.0,EUR,Gaz naturel,0.243,1093.5,Unknown
 Unknown Process,Électricité,6000.0,kWh,Électricité mix moyen,0.186,1116.0,Unknown
-Unknown Process,Cartons d'emballage,2000.0,kg,Carton,670.0,1340000.0,Unknown
-Unknown Process,Gazole,500.0,EUR,Autocar Gazole,0.0295,14.75,Unknown
-Unknown Process,Gazole,600.0,EUR,Autocar Gazole,0.0295,17.7,Unknown
-Unknown Process,Engrais NPK 15-15-15,800.0,kg,Engrais binaire NP,4301.0,3440800.0,Unknown
-Unknown Process,Gazole,1450.0,EUR,Autocar Gazole,0.0295,42.775,Unknown
-Unknown Process,Gazole,3500.0,EUR,Autocar Gazole,0.0295,103.25,Unknown
+Unknown Process,Cartons d'emballage,2000.0,kg,Carton,670.0,1340.0,Unknown
+Unknown Process,Gazole,500.0,EUR,Gazole routier,3.08,1540.0,Unknown
+Unknown Process,Gazole,414.0,L,Gazole non routier,3.16,1308.24,Unknown
+Unknown Process,Engrais NPK 15-15-15,800.0,kg,Engrais binaire NP,4301.0,516.12,Unknown
+Unknown Process,Eau,850.0,m³,Eau de reseau,0.132,112.2,Unknown
+Unknown Process,Gazole,1450.0,EUR,Gazole non routier,3.16,4582.0,Unknown
+Unknown Process,Gazole,3500.0,EUR,Gazole routier,3.08,10780.0,Unknown
 Unknown Process,Herbicide sélectif,25.0,kg,Herbicide,9.1,227.5,Unknown
 Unknown Process,Électricité,6000.0,kWh,Électricité mix moyen,0.186,1116.0,Unknown
-Unknown Process,Électricité,7200.0,kWh,Électricité mix moyen,0.186,1339.2,Unknown
+Unknown Process,Électricité,6000.0,kWh,Électricité mix moyen,0.186,1116.0,Unknown
 Unknown Process,Gaz naturel,3800.0,EUR,Gaz naturel,0.243,923.4,Unknown
-Unknown Process,Cartons d'emballage,2000.0,kg,Carton,670.0,1340000.0,Unknown
-Unknown Process,Services d'assurance,4200.0,EUR,"Service hors transport, fortement matériels",229.0,961800.0,Unknown
-Unknown Process,Prestations de services,1800.0,EUR,"Service hors transport, faiblement matériels",36.7,66060.0,Unknown
+Unknown Process,Cartons d'emballage,2000.0,kg,Carton,670.0,1340.0,Unknown
+Unknown Process,Eau,3.0,Tonnes,Eau de reseau,0.132,0.396,Unknown
+Unknown Process,Service d'assurance,4200.0,EUR,"Assurance, réassurance, retraites (hors sécurité sociale) – 2023",77.0,323.40000000000003,Unknown
+Unknown Process,Services comptables,1800.0,EUR,Services juridiques et comptables/ services des sièges sociaux/ conseil de gestion - 2023,67.0,120.60000000000001,Unknown
