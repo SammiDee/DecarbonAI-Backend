@@ -1,0 +1,179 @@
+{
+    "metadata": {
+        "generated_at": "2026-06-15T10:00:00",
+        "node_count": 12,
+        "edge_count": 15
+    },
+    "nodes": [
+        {
+            "id": "P1",
+            "type": "ProcessNode",
+            "label": "Forçage Hydroponique",
+            "properties": {
+                "category": "Production"
+            }
+        },
+        {
+            "id": "P2",
+            "type": "ProcessNode",
+            "label": "Conditionnement",
+            "properties": {
+                "category": "Transformation"
+            }
+        },
+        {
+            "id": "R1",
+            "type": "ResourceNode",
+            "label": "Électricité (Forçage)",
+            "properties": {
+                "quantity": 13750,
+                "unit": "kWh"
+            }
+        },
+        {
+            "id": "R2",
+            "type": "ResourceNode",
+            "label": "Gaz Naturel",
+            "properties": {
+                "quantity": 20000,
+                "unit": "kWh"
+            }
+        },
+        {
+            "id": "R3",
+            "type": "ResourceNode",
+            "label": "Cartons 5kg",
+            "properties": {
+                "quantity": 5000,
+                "unit": "unités"
+            }
+        },
+        {
+            "id": "EF1",
+            "type": "EmissionFactorNode",
+            "label": "Mix Électrique FR",
+            "properties": {
+                "value": 0.052,
+                "unit": "kgCO2e/kWh"
+            }
+        },
+        {
+            "id": "EF2",
+            "type": "EmissionFactorNode",
+            "label": "Gaz naturel (combustion)",
+            "properties": {
+                "value": 0.22,
+                "unit": "kgCO2e/kWh"
+            }
+        },
+        {
+            "id": "EF3",
+            "type": "EmissionFactorNode",
+            "label": "Carton ondulé (fab)",
+            "properties": {
+                "value": 0.9,
+                "unit": "kgCO2e/kg"
+            }
+        },
+        {
+            "id": "C1",
+            "type": "CarbonNode",
+            "label": "Impact Elec",
+            "properties": {
+                "total_co2e": 715
+            }
+        },
+        {
+            "id": "C2",
+            "type": "CarbonNode",
+            "label": "Impact Gaz",
+            "properties": {
+                "total_co2e": 4400
+            }
+        },
+        {
+            "id": "S1",
+            "type": "SiteNode",
+            "label": "Ferme Bouttemy",
+            "properties": {
+                "location": "Nord"
+            }
+        }
+    ],
+    "edges": [
+        {
+            "source": "S1",
+            "target": "P1",
+            "type": "CONTAINS"
+        },
+        {
+            "source": "S1",
+            "target": "P2",
+            "type": "CONTAINS"
+        },
+        {
+            "source": "P1",
+            "target": "R1",
+            "type": "CONSUMES",
+            "properties": {
+                "quantity": 13750
+            }
+        },
+        {
+            "source": "P1",
+            "target": "R2",
+            "type": "CONSUMES",
+            "properties": {
+                "quantity": 20000
+            }
+        },
+        {
+            "source": "P2",
+            "target": "R3",
+            "type": "CONSUMES",
+            "properties": {
+                "quantity": 5000
+            }
+        },
+        {
+            "source": "R1",
+            "target": "EF1",
+            "type": "MAPPED_TO",
+            "properties": {
+                "confidence": 0.98
+            }
+        },
+        {
+            "source": "R2",
+            "target": "EF2",
+            "type": "MAPPED_TO",
+            "properties": {
+                "confidence": 0.99
+            }
+        },
+        {
+            "source": "R3",
+            "target": "EF3",
+            "type": "MAPPED_TO",
+            "properties": {
+                "confidence": 0.65
+            }
+        },
+        {
+            "source": "EF1",
+            "target": "C1",
+            "type": "EMITS",
+            "properties": {
+                "factor": 0.052
+            }
+        },
+        {
+            "source": "EF2",
+            "target": "C2",
+            "type": "EMITS",
+            "properties": {
+                "factor": 0.22
+            }
+        }
+    ]
+}

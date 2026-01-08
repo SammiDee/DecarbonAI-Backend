@@ -20,6 +20,23 @@ logger = logging.getLogger(__name__)
 MODEL_NAME = "gemini-2.5-flash"
 LOCATION = "europe-west9"
 
+def get_conversion_price(resource_label: str) -> float:
+    """
+    Returns an estimated price per unit for common resources.
+    Used to convert EUR values into physical units when the emission factor is physical.
+    Values are estimated for the French market (POC context).
+    """
+    label = resource_label.lower()
+    if "gaz" in label: return 0.12 # € / kWh
+    if "élec" in label or "elec" in label: return 0.20 # € / kWh
+    if "eau" in label: return 4.0 # € / m3
+    if "gazole" in label or "gnr" in label: return 1.5 # € / L
+    if "carton" in label: return 1500.0 # € / Tonne
+    if "film" in label: return 3000.0 # € / Tonne
+    if "palettes" in label: return 20.0 # € / unité
+    if "terreau" in label: return 50.0 # € / m3
+    return 1.0 # Default fallback (1 € = 1 Unit)
+
 def calculate_carbon_and_traverse(graph_wrapper: CarbonGraph) -> List[Dict[str, Any]]:
     """
     Traverses the graph to find Resource -> MappedTo -> Factor.
@@ -30,81 +47,58 @@ def calculate_carbon_and_traverse(graph_wrapper: CarbonGraph) -> List[Dict[str, 
     logger.info("📐 Auditor: Starting Graph Traversal & Calculation...")
     
     calculated_flows = []
-    
-    # 1. Get all ResourceNodes
-    # We iterate over nodes and check type. 
-    # Graph wrapper doesn't expose list_nodes easily by type, so we use helper or accessing internal graph.
-    # Ideally CarbonGraph should have 'get_unmapped_resources' but here we need 'get_mapped_resources'.
-    
-    # Let's iterate efficiently.
-    # Let's iterate efficiently.
     import networkx as nx
     if isinstance(graph_wrapper, nx.DiGraph):
         g = graph_wrapper
     else:
         g = graph_wrapper.graph
     
-    # Store updates to avoid concurrent modification
     updates_to_apply = []
     
     for node_id, data in g.nodes(data=True):
         if data.get("type") == "ResourceNode":
-            # Correctly extract the stored object
             res_node: ResourceNode = data.get("data")
             if not res_node: continue
             
-            # Check mappings
-            # Direction: Resource --MAPPED_TO--> EmissionFactor
-            # We look for successors of type EmissionFactorNode
             successors = list(g.successors(node_id))
             mapped_factor: Optional[EmissionFactorNode] = None
             
             for succ_id in successors:
                 succ_data = g.nodes[succ_id]
                 if succ_data.get("type") == "EmissionFactorNode":
-                    # Found it
                     mapped_factor = succ_data.get("data")
                     break
             
             if mapped_factor:
                 # 2. Compute Carbon
-                # Value = Quantity * Factor_Value
-                # Note: ADEME factors are often unit-dependent. 
-                # We assume Modeler/Mapper ensured units are roughly compatible or we rely on 'unit' string.
-                # Ideally we need a unit conversion factor. For POC, we assume 1:1 if units names match roughly.
-                
-                # Check quantity
-                # ResourceNode schema does not have 'quantity' field. It's stored in 'properties' or computed from flows.
-                # For POC, Modeler stores quantity on the EDGE (FlowEdge) from Resource to Process.
-                # We need to sum up all outgoing flows to get total consumption of this resource.
-                
-                # Initialize unit from node properties (default 'unit')
                 unit = res_node.properties.get('unit', 'unit')
                 qty = 0.0
                 
                 out_edges = g.out_edges(node_id, data=True)
                 for u, v, edata in out_edges:
-                    # Check if it's a flow edge (optional, but good practice)
-                    # We assume any outgoing edge from Resource (except to EF) is a consumption flow
-                    if v != succ_id: # Don't count the edge to the EmissionFactor!
+                    if v != succ_id: 
                          qty += edata.get("quantity", 0.0)
-                         # Also capture unit from edge if still default
                          if unit == 'unit' and 'unit' in edata:
                              unit = edata['unit']
 
-                # Fallback to properties if no flows (unlikely for well-formed graph)
                 if qty == 0.0:
                     qty = res_node.properties.get('quantity', 0.0) 
-
                 
-                # Factor value is tricky. ADEME gives a 'value' field implicitly? 
-                # In EmissionFactorNode schema, we don't have 'value' explicitly stored in properties? 
-                # Nope, we defined it as 'factor_value' explicitly in the schema.
-                
+                # --- UNIT CONVERSION LOGIC ---
+                factor_unit = mapped_factor.properties.get("unit", "").lower()
                 factor_val = getattr(mapped_factor, 'factor_value', 0.0)
-                if factor_val is None: factor_val = 0.0 # Safety
+                if factor_val is None: factor_val = 0.0
                 
-                carbon_val = qty * float(factor_val)
+                # Case: Input is EUR, but EF is physical (e.g., kgCO2e/kWh)
+                if unit.lower() in ["eur", "€", "euro"] and "eur" not in factor_unit:
+                    price = get_conversion_price(res_node.label)
+                    converted_qty = qty / price
+                    logger.info(f"🔄 Converting {qty} EUR to {converted_qty:.2f} {factor_unit} for '{res_node.label}' (Price: {price})")
+                    carbon_val = converted_qty * float(factor_val)
+                else:
+                    # Direct multiplication
+                    carbon_val = qty * float(factor_val)
+                # -----------------------------
                 
                 # 3. Create Carbon Node
                 # "Carbon from {Resource}"
@@ -131,29 +125,43 @@ def calculate_carbon_and_traverse(graph_wrapper: CarbonGraph) -> List[Dict[str, 
                 
                 # 4. Prepare data for LLM
                 # We need context: Where did this come from? (Process)
-                # Resource should have predecessors (ProcessNode).
-                predecessors = list(g.predecessors(node_id))
+                # A Resource can have neighbors:
+                # - Predecessor (ProcessNode -> ResourceNode): Logistique -> Product
+                # - Successor (ResourceNode -> ProcessNode): Fertilizer -> Culture
                 process_label = "Unknown Process"
-                for pred_id in predecessors:
-                    pred_data = g.nodes[pred_id]
-                    if pred_data.get("type") == "ProcessNode":
-                        process_obj = pred_data.get("data")
+                
+                # Check neighbors (both directions)
+                neighbors = list(g.predecessors(node_id)) + list(g.successors(node_id))
+                for neighbor_id in neighbors:
+                    # Skip the emission factor itself
+                    if neighbor_id == succ_id: continue 
+                    
+                    neighbor_data = g.nodes[neighbor_id]
+                    if neighbor_data.get("type") == "ProcessNode":
+                        process_obj = neighbor_data.get("data")
                         process_label = process_obj.label if process_obj else "Unknown"
                         break
                 
                 flow_record = {
                     "process": process_label,
                     "resource_name": res_node.label,
-                    "resource_qty": qty,
-                    "resource_unit": unit,
+                    "scope": res_node.properties.get("scope", 3), # Explicitly pass scope
+                    "category": res_node.properties.get("abc_post", "Unknown"),
+                    "resource_carbon_impact": carbon_val,
+                    "resource_unit": "kgCO2e",
                     "factor_name": mapped_factor.label,
-                    "factor_value": factor_val,
                     "computed_co2": carbon_val,
                     "factor_category": getattr(mapped_factor, 'properties', {}).get('category_path', "Unknown")
                 }
                 calculated_flows.append(flow_record)
                 
     logger.info(f"✅ Calculated {len(calculated_flows)} carbon flows.")
+    
+    # NEW: Apply updates to the graph!
+    for update in updates_to_apply:
+        g.add_node(update["node"].id, type="CarbonNode", data=update["node"])
+        g.add_edge(update["source_id"], update["target_id"], **update["edge"].model_dump(), type="EmitsEdge")
+        
     return calculated_flows
 
 def run_auditor_agent(state: AgentState) -> AgentState:
@@ -181,8 +189,6 @@ def run_auditor_agent(state: AgentState) -> AgentState:
     # --- NEW: Generate Audit Pack CSV ---
     try:
         csv_path = "data/audit_pack.csv"
-        # Ensure directory exists? (Assuming data/ exists as per context)
-        # Write to CSV
         import csv
         with open(csv_path, 'w', newline='', encoding='utf-8') as f:
             if carbon_flows:
@@ -192,7 +198,6 @@ def run_auditor_agent(state: AgentState) -> AgentState:
         logger.info(f"✅ Audit Pack saved to {csv_path}")
     except Exception as e:
         logger.error(f"❌ Failed to save audit pack: {e}")
-    # ------------------------------------
 
     # 2. Prepare LLM Call
     llm = ChatVertexAI(model_name=MODEL_NAME, temperature=0, location=LOCATION)
@@ -202,30 +207,35 @@ Input: List of calculated carbon flows.
 Output: JSON object matching the `AuditorOutput` schema.
 
 RULES FOR SANKEY GENERATION:
-1. Create Nodes for every distinct Source, Process, and Scope.
+1. Create Nodes for every distinct Source, Process, and the final impact.
 2. Assign categories:
    - External resources/suppliers = "SOURCE"
    - Internal sites/vehicles/machines = "SITE"
-   - Final Carbon Impact (Scope 1, 2, 3) = "EMISSION"
-3. Create Links: Source -> Site -> Emission. Ensure flow conservation (mass balance).
+   - Final Carbon Impact = "EMISSION"
+3. Create Links: Source -> Site -> Emission. 
+4. IMPORTANT: All link 'value' and resource impact MUST be in kgCO2e.
+
+RULES FOR SCOPE BREAKDOWN:
+1. Create a hierarchy for 'scope_breakdown'.
+2. Root items SHOULD be "Scope 1", "Scope 2", "Scope 3".
+3. Add children to each scope based on the 'category' or 'resource_name'.
 
 RULES FOR VALIDATION:
-- If a flow is missing units, flag as ERROR.
-- If value is statistical outlier (>50% deviation), flag as WARNING.
+- If a flow value is suspiciously high (>100t for a single item in a POC), flag as WARNING.
+- If total impact is 0, flag as ERROR.
 
 JSON SCHEMA REFERENCE:
 {{
   "audit_status": "OK" | "WARNING" | "ERROR",
   "sankey_data": {{ "nodes": [{{"id": "node_id", "label": "Label", "category": "SOURCE"|"SITE"|"EMISSION"}}], "links": [] }},
-  "scope_breakdown": [{{"label": "Scope 1", "value": 100, "children": []}}],
-  "anomalies": ["Error message 1", "Warning message 2"]
+  "scope_breakdown": [{{"label": "Scope 1", "value": 100, "children": [{{"label": "Combustion", "value": 50}}]}}],
+  "anomalies": ["Outlier detected for Gaz", "Missing data for X"]
 }}
 Ensure strictly valid JSON.
-The 'anomalies' field MUST be a list of strings, not objects.
 """
 
     user_message = f"""Here are the calculated flows:
-{{json.dumps(carbon_flows, indent=2)}}
+{json.dumps(carbon_flows, indent=2)}
 
 Please generate the AuditorOutput JSON.
 """
