@@ -253,6 +253,7 @@ class ModelerAgent:
 
         # 3. Process Ledger Transactions
         logger.info(f"Processing {len(transactions)} transactions...")
+        matched_doc_indices = set()
         
         for tx in transactions:
             # Filter noise for POC
@@ -271,6 +272,11 @@ class ModelerAgent:
             if matched_doc:
                 # MATCH FOUND -> PHYSICAL DATA
                 logger.info(f"Matched Tx {tx.label} with Doc {matched_doc.resource_label} ({matched_doc.quantity} {matched_doc.unit})")
+                
+                # Mark doc as matched (using its index if we had one, but we can't easily. 
+                # Let's use a simpler approach: remember the object itself if we can, or just its label/qty pair for POC)
+                # Actually, let's just use the doc's identity if possible.
+                matched_doc_indices.add(id(matched_doc))
                 
                 # Use the clean label from the doc/ingestion
                 resource_label = matched_doc.resource_label
@@ -333,6 +339,40 @@ class ModelerAgent:
                 graph_wrapper.add_flow(res_node, target_node, quantity, unit)
             except Exception as e:
                 logger.error(f"Failed to wire {res_node.label} to {target_process_name}: {e}")
+
+        # 3.5 Process Standalone Physical Documents (Unmatched)
+        unmatched_docs = [d for d in docs if id(d) not in matched_doc_indices]
+        if unmatched_docs:
+            logger.info(f"Processing {len(unmatched_docs)} standalone physical documents...")
+            for doc in unmatched_docs:
+                # Basic classification for standalone docs
+                # For now, default to STRUCTURE or simple keyword check
+                target_process_name = "Frais Généraux / Structure"
+                if any(k in doc.resource_label.lower() for k in ["culture", "engrais", "semence", "herbicide"]):
+                    target_process_name = "Culture Amont"
+                elif any(k in doc.resource_label.lower() for k in ["chauffage", "hydro", "serre"]):
+                    target_process_name = "Forçage Hydroponique"
+
+                res_id = self.messages_to_uuid("standalone_doc", doc.origin_file_uri, doc.resource_label, doc.quantity)
+                res_node = ResourceNode(
+                    id=res_id,
+                    label=doc.resource_label,
+                    properties={
+                        "quality": "PHYSICAL_PROOF",
+                        "scope": "3" if target_process_name == "Culture Amont" else "1", # Rough guess
+                        "origin_doc_type": doc.document_type
+                    }
+                )
+                graph_wrapper.add_node(res_node)
+                
+                target_uuid = PROCESSES_CONFIG["STRUCTURE"]["uuid"]
+                for key, config in PROCESSES_CONFIG.items():
+                    if config["label"] == target_process_name:
+                        target_uuid = config["uuid"]
+                        break
+                
+                target_node = ProcessNode(id=target_uuid, label=target_process_name)
+                graph_wrapper.add_flow(res_node, target_node, doc.quantity, doc.unit)
 
         # 4. Process Surfaces (PAC)
         for surf in surfaces:

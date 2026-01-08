@@ -1,0 +1,135 @@
+{
+    "total_gaps": 3,
+    "critical_count": 2,
+    "gaps": [
+        {
+            "process_id": "uuid-forcage-123",
+            "process_name": "Forçage Hydroponique",
+            "process_key": "FORCAGE",
+            "severity": "CRITICAL",
+            "coverage_score": 0.0,
+            "missing_data_types": [
+                "ENERGY",
+                "WATER"
+            ],
+            "proposals_count": 3,
+            "inferred_context": {
+                "production_t": 80,
+                "surface_m2": 125,
+                "location": "Nord France",
+                "data_sources": [
+                    "Production: 80t (ventes détectées)",
+                    "Surface forçage estimée: 125m² (basé sur 80t ÷ 640kg/m²/an)"
+                ],
+                "existing_resources": [
+                    "Carton ondulé",
+                    "Engrais NPK",
+                    "Gazole"
+                ]
+            },
+            "smart_proposal": {
+                "context_summary": "• Production annuelle: ~80 tonnes d'endives\n• Surface de forçage estimée: ~125 m²\n• Localisation: Nord France",
+                "proposals": [
+                    {
+                        "id": "prop_elec_001",
+                        "resource": "Électricité",
+                        "quantity": 13750,
+                        "unit": "kWh/an",
+                        "uncertainty": "±32%",
+                        "source": "ADEME - Guide Maraîchage sous serre 2023",
+                        "calculation": "125 m² × 110 kWh/m²/an"
+                    },
+                    {
+                        "id": "prop_gas_001",
+                        "resource": "Gaz naturel",
+                        "quantity": 20000,
+                        "unit": "kWh/an",
+                        "uncertainty": "±25%",
+                        "source": "ADEME - Chauffage serres Nord France 2023",
+                        "calculation": "125 m² × 160 kWh/m²/an"
+                    },
+                    {
+                        "id": "prop_water_001",
+                        "resource": "Eau de réseau",
+                        "quantity": 400,
+                        "unit": "m³/an",
+                        "uncertainty": "±40%",
+                        "source": "Agribalyse - Légumes hydroponiques",
+                        "calculation": "80 t × 5 m³/t production"
+                    }
+                ],
+                "confirmation_text": "🔍 **Analyse effectuée pour 'Forçage Hydroponique'**\n\n📊 **Contexte détecté:**\n• Production annuelle: ~80 tonnes\n• Surface de forçage: ~125 m²\n\n💡 **Estimations basées sur les benchmarks ADEME:**\n\n❓ **Ces estimations correspondent-elles à votre situation ?**"
+            }
+        },
+        {
+            "process_id": "uuid-logistique-456",
+            "process_name": "Logistique Aval",
+            "process_key": "LOGISTIQUE",
+            "severity": "CRITICAL",
+            "coverage_score": 0.0,
+            "missing_data_types": [
+                "TRANSPORT"
+            ],
+            "proposals_count": 1,
+            "inferred_context": {
+                "production_t": 80,
+                "surface_m2": null,
+                "location": "Nord France -> Rungis",
+                "data_sources": [
+                    "Destinations factures clients"
+                ],
+                "existing_resources": []
+            },
+            "smart_proposal": {
+                "context_summary": "Transport vers Rungis identifié",
+                "proposals": [
+                    {
+                        "id": "prop_trans_001",
+                        "resource": "Transport Routier (PL)",
+                        "quantity": 12000,
+                        "unit": "t.km",
+                        "uncertainty": "±20%",
+                        "source": "Google Maps Distance Matrix",
+                        "calculation": "80t × 150km (Moyenne)"
+                    }
+                ]
+            }
+        },
+        {
+            "process_id": "uuid-cond-789",
+            "process_name": "Conditionnement",
+            "process_key": "CONDITIONNEMENT",
+            "severity": "MEDIUM",
+            "coverage_score": 0.5,
+            "missing_data_types": [
+                "ENERGY"
+            ],
+            "proposals_count": 1,
+            "inferred_context": {
+                "production_t": 80,
+                "surface_m2": 50,
+                "location": "Nord France",
+                "data_sources": [
+                    "Surface atelier"
+                ],
+                "existing_resources": [
+                    "Sachets plastiques"
+                ]
+            },
+            "smart_proposal": {
+                "context_summary": "Atelier de conditionnement",
+                "proposals": [
+                    {
+                        "id": "prop_elec_002",
+                        "resource": "Électricité (Machines)",
+                        "quantity": 2500,
+                        "unit": "kWh/an",
+                        "uncertainty": "±15%",
+                        "source": "Ratio machine standard",
+                        "calculation": "Est. 3kW × 800h/an"
+                    }
+                ]
+            }
+        }
+    ]
+}

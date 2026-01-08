@@ -1,0 +1,169 @@
+{
+  "audit_status": "WARNING",
+  "sankey_data": {
+    "nodes": [
+      {
+        "id": "source_gaz_naturel",
+        "label": "Gaz naturel",
+        "category": "SOURCE",
+        "color": null
+      },
+      {
+        "id": "source_electricite",
+        "label": "\u00c9lectricit\u00e9",
+        "category": "SOURCE",
+        "color": null
+      },
+      {
+        "id": "source_cartons_emballage",
+        "label": "Cartons d'emballage",
+        "category": "SOURCE",
+        "color": null
+      },
+      {
+        "id": "source_gazole",
+        "label": "Gazole",
+        "category": "SOURCE",
+        "color": null
+      },
+      {
+        "id": "source_engrais_npk_15-15-15",
+        "label": "Engrais NPK 15-15-15",
+        "category": "SOURCE",
+        "color": null
+      },
+      {
+        "id": "source_herbicide_selectif",
+        "label": "Herbicide s\u00e9lectif",
+        "category": "SOURCE",
+        "color": null
+      },
+      {
+        "id": "source_services_assurance",
+        "label": "Services d'assurance",
+        "category": "SOURCE",
+        "color": null
+      },
+      {
+        "id": "source_prestations_services",
+        "label": "Prestations de services",
+        "category": "SOURCE",
+        "color": null
+      },
+      {
+        "id": "site_unknown_process",
+        "label": "Unknown Process",
+        "category": "SITE",
+        "color": null
+      },
+      {
+        "id": "emission_scope1",
+        "label": "Scope 1",
+        "category": "EMISSION",
+        "color": null
+      },
+      {
+        "id": "emission_scope2",
+        "label": "Scope 2",
+        "category": "EMISSION",
+        "color": null
+      },
+      {
+        "id": "emission_scope3",
+        "label": "Scope 3",
+        "category": "EMISSION",
+        "color": null
+      }
+    ],
+    "links": [
+      {
+        "source": "source_gaz_naturel",
+        "target": "site_unknown_process",
+        "value": 2016.9,
+        "unit": "kgCO2e",
+        "tooltip": null
+      },
+      {
+        "source": "source_electricite",
+        "target": "site_unknown_process",
+        "value": 3571.2,
+        "unit": "kgCO2e",
+        "tooltip": null
+      },
+      {
+        "source": "source_cartons_emballage",
+        "target": "site_unknown_process",
+        "value": 2680000.0,
+        "unit": "kgCO2e",
+        "tooltip": null
+      },
+      {
+        "source": "source_gazole",
+        "target": "site_unknown_process",
+        "value": 178.475,
+        "unit": "kgCO2e",
+        "tooltip": null
+      },
+      {
+        "source": "source_engrais_npk_15-15-15",
+        "target": "site_unknown_process",
+        "value": 3440800.0,
+        "unit": "kgCO2e",
+        "tooltip": null
+      },
+      {
+        "source": "source_herbicide_selectif",
+        "target": "site_unknown_process",
+        "value": 227.5,
+        "unit": "kgCO2e",
+        "tooltip": null
+      },
+      {
+        "source": "source_services_assurance",
+        "target": "site_unknown_process",
+        "value": 961800.0,
+        "unit": "kgCO2e",
+        "tooltip": null
+      },
+      {
+        "source": "source_prestations_services",
+        "target": "site_unknown_process",
+        "value": 66060.0,
+        "unit": "kgCO2e",
+        "tooltip": null
+      },
+      {
+        "source": "site_unknown_process",
+        "target": "emission_scope3",
+        "value": 7154654.075,
+        "unit": "kgCO2e",
+        "tooltip": null
+      }
+    ]
+  },
+  "scope_breakdown": [
+    {
+      "label": "Scope 1",
+      "value": 0.0,
+      "children": [],
+      "description": null
+    },
+    {
+      "label": "Scope 2",
+      "value": 0.0,
+      "children": [],
+      "description": null
+    },
+    {
+      "label": "Scope 3",
+      "value": 7154654.075,
+      "children": [],
+      "description": null
+    }
+  ],
+  "anomalies": [
+    "WARNING: 'Autocar Gazole' flow with computed_co2 14.75 deviates by -66.9% from the group average (44.62).",
+    "WARNING: 'Autocar Gazole' flow with computed_co2 17.7 deviates by -60.3% from the group average (44.62).",
+    "WARNING: 'Autocar Gazole' flow with computed_co2 103.25 deviates by 131.4% from the group average (44.62)."
+  ]
+}

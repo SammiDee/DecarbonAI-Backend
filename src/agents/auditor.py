@@ -20,7 +20,10 @@ logger = logging.getLogger(__name__)
 MODEL_NAME = "gemini-2.5-flash"
 LOCATION = "europe-west9"
 
-# --- Unit Conversion Constants ---
+# =============================================================================
+# UNIT CONVERSION SYSTEM (Merged: Our NPK + Their EUR→Physical)
+# =============================================================================
+
 # NPK Fertilizer nitrogen content (typical values)
 NPK_NITROGEN_CONTENT = {
     "15-15-15": 0.15,  # 15% nitrogen
@@ -30,15 +33,47 @@ NPK_NITROGEN_CONTENT = {
     "npk": 0.15,  # Default assumption
 }
 
+# Price estimates for EUR → Physical conversion (French market, POC)
+CONVERSION_PRICES = {
+    "gaz": 0.12,       # € / kWh
+    "élec": 0.20,      # € / kWh
+    "elec": 0.20,      # € / kWh
+    "eau": 4.0,        # € / m³
+    "gazole": 1.5,     # € / L
+    "gnr": 1.5,        # € / L
+    "carton": 1500.0,  # € / Tonne
+    "film": 3000.0,    # € / Tonne
+    "palettes": 20.0,  # € / unité
+    "terreau": 50.0,   # € / m³
+}
 
-def _apply_unit_conversion(quantity: float, resource_unit: str, factor_unit: str, resource_label: str) -> float:
+
+def get_conversion_price(resource_label: str) -> float:
+    """
+    Returns an estimated price per unit for common resources.
+    Used to convert EUR values into physical units when the emission factor is physical.
+    """
+    label = resource_label.lower()
+    for keyword, price in CONVERSION_PRICES.items():
+        if keyword in label:
+            return price
+    return 1.0  # Default fallback (1 € = 1 Unit)
+
+
+def _apply_unit_conversion(
+    quantity: float, 
+    resource_unit: str, 
+    factor_unit: str, 
+    resource_label: str
+) -> float:
     """
     Apply unit conversions to ensure quantity matches factor unit.
     
-    Handles:
-    - EUR → k€ (keuro) conversion for monetary factors
-    - kg → tonne conversion for mass factors  
-    - Fertilizer NPK → N (nitrogen) conversion (special case)
+    Handles (in order of priority):
+    1. Fertilizer NPK → N (nitrogen) conversion (special case)
+    2. EUR → Physical units (using price estimates)
+    3. EUR → k€ (keuro) conversion for monetary factors
+    4. kg → tonne conversion for mass factors
     
     Returns adjusted quantity ready for multiplication with factor.
     """
@@ -47,11 +82,9 @@ def _apply_unit_conversion(quantity: float, resource_unit: str, factor_unit: str
     factor_unit_lower = factor_unit.lower()
     resource_label_lower = resource_label.lower()
     
-    # SPECIAL CASE: Fertilizer NPK → Nitrogen conversion
-    # Must be checked FIRST as it overrides standard mass conversion
+    # PRIORITY 1: Fertilizer NPK → Nitrogen conversion
     # Factor unit contains "tonne de N" or "kg d'azote"
     if "tonne de n" in factor_unit_lower or "azote" in factor_unit_lower:
-        # Detect NPK type from resource label
         n_content = 0.15  # Default 15% nitrogen
         
         for npk_pattern, content in NPK_NITROGEN_CONTENT.items():
@@ -60,7 +93,6 @@ def _apply_unit_conversion(quantity: float, resource_unit: str, factor_unit: str
                 break
         
         # Convert total fertilizer weight to nitrogen weight
-        # Formula: kg_fertilizer × %N / 1000 = tonne de N
         if resource_unit_lower == "kg":
             nitrogen_tonnes = (quantity * n_content) / 1000.0
         elif resource_unit_lower in ["t", "tonne", "tonnes"]:
@@ -71,21 +103,34 @@ def _apply_unit_conversion(quantity: float, resource_unit: str, factor_unit: str
         logger.info(f"   🌱 Fertilizer conversion: {quantity:.2f} {resource_unit} NPK (N={n_content*100:.0f}%) → {nitrogen_tonnes:.4f} tonne de N")
         return nitrogen_tonnes
     
-    # 1. Monetary conversion: EUR → keuro
-    # Factor unit: "kgCO2e/keuro (2023) HT" but resource is in EUR
-    if "keuro" in factor_unit_lower and resource_unit_lower in ["eur", "euro", "euros", "€"]:
-        adjusted_qty = quantity / 1000.0  # Convert EUR to k€
-        logger.info(f"   💱 Currency conversion: {quantity:.2f} EUR → {adjusted_qty:.4f} k€")
-        return adjusted_qty
+    # PRIORITY 2: EUR → Physical units (when factor is physical, not monetary)
+    # Example: 3500 EUR Gazole with factor kgCO2e/L → convert to liters first
+    if resource_unit_lower in ["eur", "euro", "euros", "€"]:
+        # Check if factor is NOT monetary (doesn't contain eur/euro/keuro)
+        if "eur" not in factor_unit_lower and "keuro" not in factor_unit_lower:
+            price = get_conversion_price(resource_label)
+            converted_qty = quantity / price
+            logger.info(f"   🔄 EUR→Physical: {quantity:.2f} EUR ÷ {price} €/unit = {converted_qty:.2f} physical units for '{resource_label}'")
+            return converted_qty
+        
+        # PRIORITY 3: EUR → keuro for monetary factors
+        if "keuro" in factor_unit_lower:
+            adjusted_qty = quantity / 1000.0
+            logger.info(f"   💱 Currency conversion: {quantity:.2f} EUR → {adjusted_qty:.4f} k€")
+            return adjusted_qty
     
-    # 2. Mass conversion: kg → tonne (for non-fertilizer items)
+    # PRIORITY 4: Mass conversion: kg → tonne
     if "tonne" in factor_unit_lower and resource_unit_lower == "kg":
-        adjusted_qty = quantity / 1000.0  # Convert kg to tonnes
+        adjusted_qty = quantity / 1000.0
         logger.info(f"   ⚖️ Mass conversion: {quantity:.2f} kg → {adjusted_qty:.4f} tonnes")
         return adjusted_qty
     
     return adjusted_qty
 
+
+# =============================================================================
+# CARBON CALCULATION
+# =============================================================================
 
 def calculate_carbon_and_traverse(graph_wrapper: CarbonGraph) -> List[Dict[str, Any]]:
     """
@@ -97,93 +142,56 @@ def calculate_carbon_and_traverse(graph_wrapper: CarbonGraph) -> List[Dict[str, 
     logger.info("📐 Auditor: Starting Graph Traversal & Calculation...")
     
     calculated_flows = []
-    
-    # 1. Get all ResourceNodes
-    # We iterate over nodes and check type. 
-    # Graph wrapper doesn't expose list_nodes easily by type, so we use helper or accessing internal graph.
-    # Ideally CarbonGraph should have 'get_unmapped_resources' but here we need 'get_mapped_resources'.
-    
-    # Let's iterate efficiently.
-    # Let's iterate efficiently.
     import networkx as nx
     if isinstance(graph_wrapper, nx.DiGraph):
         g = graph_wrapper
     else:
         g = graph_wrapper.graph
     
-    # Store updates to avoid concurrent modification
     updates_to_apply = []
     
     for node_id, data in g.nodes(data=True):
         if data.get("type") == "ResourceNode":
-            # Correctly extract the stored object
             res_node: ResourceNode = data.get("data")
             if not res_node: continue
             
-            # Check mappings
-            # Direction: Resource --MAPPED_TO--> EmissionFactor
-            # We look for successors of type EmissionFactorNode
             successors = list(g.successors(node_id))
             mapped_factor: Optional[EmissionFactorNode] = None
             
             for succ_id in successors:
                 succ_data = g.nodes[succ_id]
                 if succ_data.get("type") == "EmissionFactorNode":
-                    # Found it
                     mapped_factor = succ_data.get("data")
                     break
             
             if mapped_factor:
                 # 2. Compute Carbon
-                # Value = Quantity * Factor_Value
-                # Note: ADEME factors are often unit-dependent. 
-                # We assume Modeler/Mapper ensured units are roughly compatible or we rely on 'unit' string.
-                # Ideally we need a unit conversion factor. For POC, we assume 1:1 if units names match roughly.
-                
-                # Check quantity
-                # ResourceNode schema does not have 'quantity' field. It's stored in 'properties' or computed from flows.
-                # For POC, Modeler stores quantity on the EDGE (FlowEdge) from Resource to Process.
-                # We need to sum up all outgoing flows to get total consumption of this resource.
-                
-                # Initialize unit from node properties (default 'unit')
                 unit = res_node.properties.get('unit', 'unit')
                 qty = 0.0
                 
                 out_edges = g.out_edges(node_id, data=True)
                 for u, v, edata in out_edges:
-                    # Check if it's a flow edge (optional, but good practice)
-                    # We assume any outgoing edge from Resource (except to EF) is a consumption flow
-                    if v != succ_id: # Don't count the edge to the EmissionFactor!
+                    if v != succ_id: 
                          qty += edata.get("quantity", 0.0)
-                         # Also capture unit from edge if still default
                          if unit == 'unit' and 'unit' in edata:
                              unit = edata['unit']
 
-                # Fallback to properties if no flows (unlikely for well-formed graph)
                 if qty == 0.0:
                     qty = res_node.properties.get('quantity', 0.0) 
-
                 
-                # Factor value is tricky. ADEME gives a 'value' field implicitly? 
-                # In EmissionFactorNode schema, we don't have 'value' explicitly stored in properties? 
-                # Nope, we defined it as 'factor_value' explicitly in the schema.
-                
+                # --- UNIT CONVERSION LOGIC ---
+                factor_unit = mapped_factor.properties.get("unit", "")
                 factor_val = getattr(mapped_factor, 'factor_value', 0.0)
-                if factor_val is None: factor_val = 0.0 # Safety
+                if factor_val is None: factor_val = 0.0
                 
-                # Get factor unit for conversion logic
-                factor_unit = getattr(mapped_factor, 'properties', {}).get('unit', '')
-                
-                # Apply unit conversions before calculation
+                # Apply unit conversions before calculation (MERGED LOGIC)
                 adjusted_qty = _apply_unit_conversion(qty, unit, factor_unit, res_node.label)
-                
                 carbon_val = adjusted_qty * float(factor_val)
                 
                 # 3. Create Carbon Node
-                # "Carbon from {Resource}"
                 c_node_id = str(uuid4())
                 c_node = CarbonNode(
-                    id=UUID(c_node_id), # Ensure UUID object
+                    id=UUID(c_node_id),
                     label=f"CO2 from {res_node.label}",
                     properties={
                         "total_co2": carbon_val,
@@ -203,144 +211,116 @@ def calculate_carbon_and_traverse(graph_wrapper: CarbonGraph) -> List[Dict[str, 
                 })
                 
                 # 4. Prepare data for LLM
-                # We need context: Where did this come from? (Process)
-                # Resource should have predecessors (ProcessNode).
-                predecessors = list(g.predecessors(node_id))
                 process_label = "Unknown Process"
-                for pred_id in predecessors:
-                    pred_data = g.nodes[pred_id]
-                    if pred_data.get("type") == "ProcessNode":
-                        process_obj = pred_data.get("data")
+                
+                # Check neighbors (both directions)
+                neighbors = list(g.predecessors(node_id)) + list(g.successors(node_id))
+                for neighbor_id in neighbors:
+                    if neighbor_id == succ_id: continue 
+                    
+                    neighbor_data = g.nodes[neighbor_id]
+                    if neighbor_data.get("type") == "ProcessNode":
+                        process_obj = neighbor_data.get("data")
                         process_label = process_obj.label if process_obj else "Unknown"
                         break
                 
                 flow_record = {
                     "process": process_label,
                     "resource_name": res_node.label,
-                    "resource_qty": qty,
-                    "resource_unit": unit,
+                    "scope": res_node.properties.get("scope", 3),
+                    "category": res_node.properties.get("abc_post", "Unknown"),
+                    "resource_carbon_impact": carbon_val,
+                    "resource_unit": "kgCO2e",
                     "factor_name": mapped_factor.label,
-                    "factor_value": factor_val,
                     "computed_co2": carbon_val,
                     "factor_category": getattr(mapped_factor, 'properties', {}).get('category_path', "Unknown")
                 }
                 calculated_flows.append(flow_record)
                 
     logger.info(f"✅ Calculated {len(calculated_flows)} carbon flows.")
+    
+    # Apply updates to the graph
+    for update in updates_to_apply:
+        g.add_node(update["node"].id, type="CarbonNode", data=update["node"])
+        g.add_edge(update["source_id"], update["target_id"], **update["edge"].model_dump(), type="EmitsEdge")
+        
     return calculated_flows
+
 
 def run_auditor_agent(state: AgentState) -> AgentState:
     """
     1. Reads Graph.
     2. Computes Emissions.
     3. Prompts LLM to structure data for UI.
-    4. Updates State.
+    4. Writes to state.
     """
     logger.info("🤖 calling Auditor Agent...")
     
-    # 0. Load Graph
-    graph_wrapper = state.get("graph_snapshot")
-    if not graph_wrapper:
-        logger.error("❌ No graph found in state!")
-        return state
-
-    # 1. Calculation Logic (Python side)
-    carbon_flows = calculate_carbon_and_traverse(graph_wrapper)
+    graph_obj = state.get("graph_snapshot")
     
-    if not carbon_flows:
-        logger.warning("⚠️ No mapped flows found. Skipping Audit.")
-        return state
-
-    # --- NEW: Generate Audit Pack CSV ---
-    try:
-        csv_path = "data/audit_pack.csv"
-        # Ensure directory exists? (Assuming data/ exists as per context)
-        # Write to CSV
-        import csv
-        with open(csv_path, 'w', newline='', encoding='utf-8') as f:
-            if carbon_flows:
-                writer = csv.DictWriter(f, fieldnames=carbon_flows[0].keys())
-                writer.writeheader()
-                writer.writerows(carbon_flows)
-        logger.info(f"✅ Audit Pack saved to {csv_path}")
-    except Exception as e:
-        logger.error(f"❌ Failed to save audit pack: {e}")
-    # ------------------------------------
-
-    # 2. Prepare LLM Call
+    calculated_flows = calculate_carbon_and_traverse(graph_obj)
+    
+    # Save audit pack CSV
+    import pandas as pd
+    df = pd.DataFrame(calculated_flows)
+    csv_path = "data/audit_pack.csv"
+    df.to_csv(csv_path, index=False)
+    logger.info(f"✅ Audit Pack saved to {csv_path}")
+    
+    # Use LLM for validation & structuring
     llm = ChatVertexAI(model_name=MODEL_NAME, temperature=0, location=LOCATION)
     
-    system_prompt = """You are the Auditor Agent. Your goal is to VALIDATE calculated carbon data and STRUCTURE it for the UI.
-Input: List of calculated carbon flows.
-Output: JSON object matching the `AuditorOutput` schema.
-
-RULES FOR SANKEY GENERATION:
-1. Create Nodes for every distinct Source, Process, and Scope.
-2. Assign categories:
-   - External resources/suppliers = "SOURCE"
-   - Internal sites/vehicles/machines = "SITE"
-   - Final Carbon Impact (Scope 1, 2, 3) = "EMISSION"
-3. Create Links: Source -> Site -> Emission. Ensure flow conservation (mass balance).
-
-RULES FOR VALIDATION:
-- If a flow is missing units, flag as ERROR.
-- If value is statistical outlier (>50% deviation), flag as WARNING.
-
-JSON SCHEMA REFERENCE:
-{{
-  "audit_status": "OK" | "WARNING" | "ERROR",
-  "sankey_data": {{ "nodes": [{{"id": "node_id", "label": "Label", "category": "SOURCE"|"SITE"|"EMISSION"}}], "links": [] }},
-  "scope_breakdown": [{{"label": "Scope 1", "value": 100, "children": []}}],
-  "anomalies": ["Error message 1", "Warning message 2"]
-}}
-Ensure strictly valid JSON.
-The 'anomalies' field MUST be a list of strings, not objects.
-"""
-
-    user_message = f"""Here are the calculated flows:
-{{json.dumps(carbon_flows, indent=2)}}
-
-Please generate the AuditorOutput JSON.
-"""
-    # Note: user_message is an f-string, so {json.dumps...} is evaluated by Python.
-    # The result string is passed to ChatPromptTemplate.
-    # IF the result string contains braces (it does, JSON), do we need to escape them for LangChain?
-    # Yes, if we pass it as a template string.
-    # BUT here we are passing (("system", sys), ("user", user_message)).
-    # If using `ChatPromptTemplate.from_messages`, it treats inputs as templates.
-    # So the JSON content in `user_message` will be interpreted as variables if it has braces.
-    # Safer: Use `("user", "{input_json}")` and pass json as variable.
-
-
     prompt = ChatPromptTemplate.from_messages([
-        ("system", system_prompt),
-        ("user", "Here are the calculated flows:\n{input_json}\n\nPlease generate the AuditorOutput JSON.")
+        ("system", """Tu es un expert Bilan Carbone. Analyse ces flux de données carbone et réponds en JSON.
+Structure attendue:
+{{
+  "status": "OK" ou "WARNING" ou "ERROR",
+  "total_scope1": <number>,
+  "total_scope2": <number>,
+  "total_scope3": <number>,
+  "anomalies": ["<description d'anomalie>", ...],
+  "recommendations": ["<recommendation>", ...]
+}}
+Détecte les anomalies: valeurs absurdes (>10000 kgCO2e pour un poste), données manquantes, incohérences."""),
+        ("human", "Données à analyser:\n{data}")
     ])
     
-    chain = prompt | llm | JsonOutputParser(pydantic_object=AuditorOutput)
+    chain = prompt | llm | JsonOutputParser()
+    
+    logger.info("⏳ Invoking LLM for Structure & Validation...")
     
     try:
-        logger.info("⏳ Invoking LLM for Structure & Validation...")
-        result = chain.invoke({"input_json": json.dumps(carbon_flows, indent=2)})
-        
-        # 3. Validate with Pydantic
-        # JsonOutputParser returns a Dict. We validate it manually to be safe.
-        auditor_output = AuditorOutput(**result)
-        
-        logger.info(f"✅ Audit Complete. Status: {auditor_output.audit_status}")
-        
-        # 4. Update State
-        state["viz_ready_data"] = auditor_output.model_dump()
-        
+        llm_output = chain.invoke({"data": json.dumps(calculated_flows, indent=2, ensure_ascii=False)})
     except Exception as e:
-        logger.error(f"❌ Auditor LLM Failed: {e}")
-        # Build a fallback error output
-        fallback = AuditorOutput(
-            audit_status=AuditStatus.ERROR,
-            sankey_data={"nodes": [], "links": []},
-            scope_breakdown=[],
-            anomalies=[str(e)]
-        )
-        state["viz_ready_data"] = fallback.model_dump()
-
+        logger.error(f"LLM invocation failed: {e}")
+        llm_output = {
+            "status": "ERROR",
+            "total_scope1": 0,
+            "total_scope2": 0,
+            "total_scope3": 0,
+            "anomalies": [f"LLM analysis failed: {str(e)}"],
+            "recommendations": []
+        }
+    
+    # Build AuditorOutput
+    status_map = {
+        "OK": AuditStatus.OK,
+        "WARNING": AuditStatus.WARNING,
+        "ERROR": AuditStatus.ERROR
+    }
+    
+    audit_output = AuditorOutput(
+        status=status_map.get(llm_output.get("status", "WARNING"), AuditStatus.WARNING),
+        total_scope1=llm_output.get("total_scope1", 0),
+        total_scope2=llm_output.get("total_scope2", 0),
+        total_scope3=llm_output.get("total_scope3", 0),
+        anomalies=llm_output.get("anomalies", []),
+        recommendations=llm_output.get("recommendations", []),
+        raw_flows=calculated_flows
+    )
+    
+    logger.info(f"✅ Audit Complete. Status: {audit_output.status}")
+    
+    state["viz_ready_data"] = audit_output.model_dump()
+    
     return state

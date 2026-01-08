@@ -111,7 +111,18 @@ class CarbonGraph:
         for node_id, attrs in self._graph.nodes(data=True):
             node_obj = attrs.get("data")
             if node_obj:
-                serialized_nodes.append(node_obj.model_dump(mode='json'))
+                if hasattr(node_obj, "model_dump"):
+                    node_dict = node_obj.model_dump(mode='json')
+                elif isinstance(node_obj, dict):
+                    node_dict = node_obj.copy()
+                else:
+                    # Fallback for unexpected types
+                    node_dict = {"label": str(node_obj)}
+                
+                node_dict["type"] = attrs.get("type", "Unknown")
+                # Ensure ID is string for JSON
+                node_dict["id"] = str(node_id)
+                serialized_nodes.append(node_dict)
 
         serialized_edges = []
         for u, v, attrs in self._graph.edges(data=True):
@@ -123,5 +134,9 @@ class CarbonGraph:
 
         return {
             "nodes": serialized_nodes,
-            "edges": serialized_edges
+            "edges": serialized_edges,
+            "metadata": {
+                "node_count": len(serialized_nodes),
+                "edge_count": len(serialized_edges)
+            }
         }
