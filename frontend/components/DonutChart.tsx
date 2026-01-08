@@ -48,6 +48,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({ data, title, colors = DE
                             ))}
                         </Pie>
                         <Tooltip
+                            formatter={(value: any) => [`${Number(value).toLocaleString(undefined, { maximumFractionDigits: 1 })} kgCO2e`, "Value"]}
                             contentStyle={{
                                 backgroundColor: "#1e293b",
                                 border: "none",

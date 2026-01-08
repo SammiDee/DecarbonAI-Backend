@@ -62,6 +62,46 @@ class CarbonGraph:
             **edge_data.model_dump()
         )
 
+    def add_edge(self, edge: FlowEdge):
+        """
+        Ajoute une arête FlowEdge directement au graphe.
+        Crée les nœuds source/target s'ils n'existent pas encore.
+        """
+        # Convert to string to handle UUID vs string inconsistencies
+        # (graph loaded from JSON has string IDs, Pydantic converts to UUID)
+        source_id = str(edge.source)
+        target_id = str(edge.target)
+        
+        # Also check for UUID objects in case the graph has UUID keys
+        source_exists = self._graph.has_node(source_id) or self._graph.has_node(edge.source)
+        target_exists = self._graph.has_node(target_id) or self._graph.has_node(edge.target)
+        
+        # Determine which key format the graph is using
+        if self._graph.has_node(edge.source):
+            source_key = edge.source
+        else:
+            source_key = source_id
+            
+        if self._graph.has_node(edge.target):
+            target_key = edge.target
+        else:
+            target_key = target_id
+        
+        # Vérification d'existence
+        if not source_exists:
+            raise ValueError(f"Source node {source_id} not in graph. Add it first.")
+        if not target_exists:
+            raise ValueError(f"Target node {target_id} not in graph. Add it first.")
+        
+        logger.info(f"Adding edge from {source_id} to {target_id} ({edge.quantity} {edge.unit})")
+        
+        # On ajoute l'arête avec les données de l'objet FlowEdge
+        self._graph.add_edge(
+            source_key,
+            target_key,
+            **edge.model_dump()
+        )
+
     def get_orphans(self) -> List[BaseGraphNode]:
         """
         Retourne la liste des nœuds isolés (sans arêtes entrantes ni sortantes).

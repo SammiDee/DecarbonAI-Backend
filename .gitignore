@@ -9,3 +9,29 @@ wheels/
 # Virtual environments
 .venv
 .env
+
+# AI assistant instructions (local only)
+AI_INSTRUCTIONS.md
+
+# macOS system files
+.DS_Store
+**/.DS_Store
+
+# Debug & profiler output
+debug_output*.txt
+profiler_output.txt
+
+# Runtime generated data (can be regenerated)
+data/graph_snapshot.pkl
+data/knowledge_base.pkl
+data/latest_state.json
+data/bouttemy_audit_output.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Node modules (frontend)
+node_modules/

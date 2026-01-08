@@ -194,19 +194,25 @@ export default function GraphPage() {
 
                     {selectedNode.properties && (
                         <div className="space-y-4">
-                            {Object.entries(selectedNode.properties).map(([key, value]) => (
-                                <div key={key} className="bg-white/5 p-3 rounded-lg border border-white/5">
-                                    <div className="text-[10px] text-slate-400 uppercase mb-1">{key}</div>
-                                    <div className="text-sm font-medium">{String(value)}</div>
-                                </div>
-                            ))}
+                            {Object.entries(selectedNode.properties).map(([key, value]) => {
+                                let displayValue = String(value);
+                                if (key.includes("co2") || key.includes("carbon")) displayValue += " kgCO2e";
+                                if (key === "quantity") displayValue += ` ${selectedNode.properties.unit || ""}`;
+
+                                return (
+                                    <div key={key} className="bg-white/5 p-3 rounded-lg border border-white/5">
+                                        <div className="text-[10px] text-slate-400 uppercase mb-1">{key}</div>
+                                        <div className="text-sm font-medium">{displayValue}</div>
+                                    </div>
+                                );
+                            })}
                         </div>
                     )}
 
                     <div className="mt-8 pt-8 border-t border-white/10">
-                        <button className="w-full py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-sm font-semibold transition-colors">
-                            View Audit Trace
-                        </button>
+                        <Link href="/" className="block w-full text-center py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-sm font-semibold transition-colors">
+                            View Audit Trace (Dashboard)
+                        </Link>
                     </div>
                 </div>
             )}

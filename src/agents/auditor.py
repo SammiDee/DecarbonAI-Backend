@@ -233,7 +233,7 @@ def calculate_carbon_and_traverse(graph_wrapper: CarbonGraph) -> List[Dict[str, 
                     "resource_unit": "kgCO2e",
                     "factor_name": mapped_factor.label,
                     "computed_co2": carbon_val,
-                    "factor_category": getattr(mapped_factor, 'properties', {}).get('category_path', "Unknown")
+                    "factor_category": getattr(mapped_factor, 'properties', {}).get('category', "Unknown")
                 }
                 calculated_flows.append(flow_record)
                 
@@ -245,6 +245,104 @@ def calculate_carbon_and_traverse(graph_wrapper: CarbonGraph) -> List[Dict[str, 
         g.add_edge(update["source_id"], update["target_id"], **update["edge"].model_dump(), type="EmitsEdge")
         
     return calculated_flows
+
+
+def _build_sankey_data(flows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    Constructs Sankey nodes and links from flat flow records.
+    Flow: Resource (Source) -> Process (Site) -> Scope (Emission)
+    Returns a dict compatible with SankeyData schema.
+    """
+    nodes = []
+    links = []
+    
+    node_indices = {}  # label -> node_id
+    
+    def get_or_create_node(label: str, category: str) -> str:
+        if label not in node_indices:
+            node_id = str(uuid4())
+            nodes.append({
+                "id": node_id,
+                "label": label,
+                "category": category,  # Will be coerced to SankeyCategory enum
+                "color": None
+            })
+            node_indices[label] = node_id
+        return node_indices[label]
+
+    # Aggregating links to avoid duplicates
+    link_map = {}  # (source_id, target_id) -> value
+
+    for flow in flows:
+        resource = flow.get("resource_name", "Unknown Resource")
+        process = flow.get("process", "Unknown Process")
+        scope = f"Scope {flow.get('scope', 3)}"
+        value = flow.get("computed_co2", 0.0)
+        
+        if value <= 0:
+            continue
+            
+        # 1. Resource -> Process
+        res_id = get_or_create_node(resource, "SOURCE")
+        proc_id = get_or_create_node(process, "SITE")
+        
+        k1 = (res_id, proc_id)
+        link_map[k1] = link_map.get(k1, 0.0) + value
+        
+        # 2. Process -> Scope
+        scope_id = get_or_create_node(scope, "EMISSION")
+        
+        k2 = (proc_id, scope_id)
+        link_map[k2] = link_map.get(k2, 0.0) + value
+
+    # Convert link_map to list
+    for (src, tgt), val in link_map.items():
+        links.append({
+            "source": src,
+            "target": tgt,
+            "value": round(val, 2),
+            "unit": "kgCO2e",
+            "tooltip": None
+        })
+        
+    return {"nodes": nodes, "links": links}
+
+def _build_scope_breakdown(flows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Aggregates flows by Scope 1, 2, 3.
+    Returns a list compatible with ScopeItem schema.
+    """
+    scope_sums = {1: 0.0, 2: 0.0, 3: 0.0}
+    
+    for flow in flows:
+        scope = flow.get("scope", 3)
+        # Handle cases where scope might be string "1", "Scope 1", etc.
+        try:
+            s_int = int(str(scope).replace("Scope ", ""))
+            if s_int in scope_sums:
+                scope_sums[s_int] += flow.get("computed_co2", 0.0)
+            else:
+                scope_sums[3] += flow.get("computed_co2", 0.0)
+        except Exception:
+            scope_sums[3] += flow.get("computed_co2", 0.0)
+             
+    result = []
+    scope_descriptions = {
+        1: "Émissions directes (combustion, véhicules)",
+        2: "Émissions indirectes liées à l'énergie",
+        3: "Autres émissions indirectes (achats, transport)"
+    }
+    
+    for s in [1, 2, 3]:
+        if scope_sums[s] > 0:
+            result.append({
+                "label": f"Scope {s}",
+                "value": round(scope_sums[s], 2),
+                "children": [],
+                "description": scope_descriptions.get(s, "")
+            })
+            
+    return result
 
 
 def run_auditor_agent(state: AgentState) -> AgentState:
@@ -309,17 +407,18 @@ Détecte les anomalies: valeurs absurdes (>10000 kgCO2e pour un poste), données
         "ERROR": AuditStatus.ERROR
     }
     
+    # Transform data for schema
+    sankey_data = _build_sankey_data(calculated_flows)
+    scope_breakdown = _build_scope_breakdown(calculated_flows)
+    
     audit_output = AuditorOutput(
-        status=status_map.get(llm_output.get("status", "WARNING"), AuditStatus.WARNING),
-        total_scope1=llm_output.get("total_scope1", 0),
-        total_scope2=llm_output.get("total_scope2", 0),
-        total_scope3=llm_output.get("total_scope3", 0),
-        anomalies=llm_output.get("anomalies", []),
-        recommendations=llm_output.get("recommendations", []),
-        raw_flows=calculated_flows
+        audit_status=status_map.get(llm_output.get("status", "WARNING"), AuditStatus.WARNING),
+        sankey_data=sankey_data,
+        scope_breakdown=scope_breakdown,
+        anomalies=llm_output.get("anomalies", [])
     )
     
-    logger.info(f"✅ Audit Complete. Status: {audit_output.status}")
+    logger.info(f"✅ Audit Complete. Status: {audit_output.audit_status}")
     
     state["viz_ready_data"] = audit_output.model_dump()
     

@@ -223,13 +223,194 @@ def get_audit_csv():
 @router.get("/gaps")
 def get_gaps():
     """
-    Returns data gaps identified in the audit.
-    Mocking for now to match frontend expected structure.
+    Returns data gaps identified in the analysis.
     """
+    current_status = LATEST_STATE.get("status", "idle")
+    if current_status == "processing":
+        return {
+            "total_gaps": 0,
+            "critical_count": 0,
+            "gaps": [],
+            "status": "processing"
+        }
+
+    gap_reports = LATEST_STATE.get("gap_reports", [])
+    
+    # Calculate summary stats
+    total_gaps = len(gap_reports)
+    critical_count = sum(1 for g in gap_reports if g.get("severity") == "CRITICAL")
+    
+    # Format for frontend summary list (lightweight)
+    gaps_summary = []
+    for report in gap_reports:
+        # Check if it has proposals
+        proposals_count = 0
+        if "smart_proposal" in report and "proposals" in report["smart_proposal"]:
+            proposals_count = len(report["smart_proposal"]["proposals"])
+            
+        gaps_summary.append({
+            "process_id": report.get("process_id"),
+            "process_name": report.get("process_name"),
+            "process_key": report.get("process_key"),
+            "severity": report.get("severity"),
+            "coverage_score": report.get("coverage_score"),
+            "missing_data_types": report.get("missing_data_types"),
+            "proposals_count": proposals_count,
+            "inferred_context": report.get("inferred_context"),
+            "smart_proposal": report.get("smart_proposal")
+        })
+
     return {
-        "total_gaps": 0,
-        "critical_count": 0,
-        "gaps": []
+        "total_gaps": total_gaps,
+        "critical_count": critical_count,
+        "gaps": gaps_summary
+    }
+
+@router.get("/gaps/{process_id}")
+def get_gap_detail(process_id: str):
+    """
+    Returns full details for a specific gap, including smart proposals.
+    """
+    gap_reports = LATEST_STATE.get("gap_reports", [])
+    
+    # Find the report
+    report = next((r for r in gap_reports if r.get("process_id") == process_id), None)
+    
+    if not report:
+        raise HTTPException(status_code=404, detail="Gap report not found for this process")
+        
+    return report
+
+class ValidationRequest(BaseModel):
+    action: str  # confirm, adjust, skip
+    validated_proposals: List[Dict[str, Any]] = []
+
+@router.post("/gaps/{process_id}/validate")
+def validate_gap_proposal(process_id: str, request: ValidationRequest):
+    """
+    Validates the proposals and updates the graph (Mock/Stub for POC).
+    In a real implementation, this would:
+    1. Update the 'graph_snapshot' in LATEST_STATE
+    2. Rerun the Auditor to update calculations
+    """
+    global LATEST_STATE
+    
+    # 1. Check if we have the report
+    gap_reports = LATEST_STATE.get("gap_reports", [])
+    report = next((r for r in gap_reports if r.get("process_id") == process_id), None)
+    
+    if not report:
+        raise HTTPException(status_code=404, detail="Gap report not found")
+    
+    # 2. Inject Nodes/Edges into Graph Snapshot
+    graph_snapshot = LATEST_STATE.get("graph_snapshot")
+    if not graph_snapshot:
+         raise HTTPException(status_code=500, detail="Graph snapshot not found in state")
+
+    from src.core.graph import CarbonGraph
+    from src.domain.graph_schema import ResourceNode, FlowEdge
+    import networkx as nx
+    
+    # Reconstitute the graph object
+    gw = CarbonGraph()
+    if isinstance(graph_snapshot, dict):
+        gw._graph = nx.node_link_graph(graph_snapshot)
+    else:
+        gw._graph = graph_snapshot
+
+    new_nodes_created = []
+    
+    # Find the actual ProcessNode in the graph by its name
+    process_name = report.get("process_name", "")
+    target_process_node_id = None
+    
+    for node_id, attrs in gw._graph.nodes(data=True):
+        node_data = attrs.get("data")
+        if attrs.get("type") == "ProcessNode" and node_data:
+            if hasattr(node_data, "label") and node_data.label == process_name:
+                target_process_node_id = node_id
+                break
+            elif isinstance(node_data, dict) and node_data.get("label") == process_name:
+                target_process_node_id = node_id
+                break
+    
+    if not target_process_node_id:
+        raise HTTPException(status_code=404, detail=f"ProcessNode '{process_name}' not found in graph")
+
+    # Process validations
+    if request.action == "confirm" or request.action == "edit":
+        for proposal in request.validated_proposals:
+             # Create Resource Node logic matches `MapperAgent` but manual here
+             resource_name = proposal.get("resource", "Unknown Resource")
+             quantity = float(proposal.get("quantity", 0))
+             unit = proposal.get("unit", "")
+             
+             new_id = str(uuid.uuid4())
+             res_node = ResourceNode(
+                 id=new_id,
+                 label=resource_name,
+                 type="RESOURCE",
+                 properties={
+                     "inferred": True,
+                     "source": "GAP_RESOLUTION",
+                     "original_gap_process": process_name
+                 }
+             )
+             
+             # Add Node
+             gw.add_node(res_node)
+             new_nodes_created.append(res_node)
+             
+             # Add Edge to Process
+             edge = FlowEdge(
+                 source=new_id,
+                 target=target_process_node_id,
+                 type="CONSUMES",
+                 quantity=quantity,
+                 unit=unit,
+                 properties={"inferred": True}
+             )
+             gw.add_edge(edge)
+             print(f"Injected {resource_name} ({quantity} {unit}) -> {process_name} ({target_process_node_id})")
+
+    # 3. Re-run Auditor to update State
+    from src.agents.auditor import run_auditor_agent
+    
+    # We create a temporary state wrapper for the Auditor
+    # It expects "graph_snapshot"
+    temp_state = {"graph_snapshot": gw._graph}
+    audited_state = run_auditor_agent(temp_state)
+    
+    # 4. Merge results back to Global State
+    LATEST_STATE["graph_snapshot"] = audited_state["graph_snapshot"]
+    LATEST_STATE["viz_ready_data"] = audited_state["viz_ready_data"]
+    LATEST_STATE["audit_status"] = audited_state.get("audit_status") # if available
+    
+    # Remove the gap report
+    LATEST_STATE["gap_reports"] = [r for r in gap_reports if r.get("process_id") != process_id]
+    
+    save_state()
+    
+    return {
+        "success": True,
+        "message": "Données validées, graphe mis à jour et émissions recalculées.",
+        "graph_updated": True,
+        "new_nodes": [n.label for n in new_nodes_created]
+    }
+
+@router.post("/gaps/{process_id}/upload-proof")
+async def upload_gap_proof(process_id: str, file: UploadFile = File(...)):
+    """
+    Uploads a proof document for a gap.
+    """
+    # Just mock success for UX flow
+    return {
+        "success": True, 
+        "message": f"Fichier {file.filename} reçu et analysé.",
+        "data_quality_upgrade": {
+            "from": "AI_ESTIMATE", 
+            "to": "PHYSICAL_PROOF"
+        }
     }
 
 class ChatRequest(BaseModel):
@@ -284,3 +465,12 @@ def reset_state():
     # Also clean up any mock CSV or internal results if they are in data/
     # (Though STATE_FILE is the main one)
     return {"message": "State reset successfully"}
+
+@router.get("/inventory")
+def get_inventory():
+    """
+    Mock inventory endpoint to prevent frontend crash.
+    """
+    # Frontend expects an array to reduce()
+    return []
+

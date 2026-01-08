@@ -40,10 +40,18 @@ export default function DashboardPage() {
 
   const handleReset = async () => {
     if (confirm("Are you sure you want to reset all data? This will clear the current analysis.")) {
-      const res = await fetch("http://127.0.0.1:8000/api/reset", { method: "POST" });
-      if (res.ok) {
-        setHasShownAnomalies(false);
-        window.location.reload();
+      try {
+        const res = await fetch("http://localhost:8000/api/reset", { method: "POST" });
+        if (res.ok) {
+          setHasShownAnomalies(false);
+          window.location.reload();
+        } else {
+          alert("Failed to reset. Check console.");
+          console.error("Reset failed", res.status, res.statusText);
+        }
+      } catch (e) {
+        alert("Error connecting to backend.");
+        console.error(e);
       }
     }
   };
@@ -52,7 +60,7 @@ export default function DashboardPage() {
     let interval: NodeJS.Timeout;
 
     const fetchData = () => {
-      fetch("http://127.0.0.1:8000/api/graph/visualize")
+      fetch("http://localhost:8000/api/graph/visualize")
         .then((res) => {
           if (!res.ok) {
             setStatus("EMPTY");
@@ -156,9 +164,31 @@ export default function DashboardPage() {
         <GapResolutionModal
           gap={selectedGap}
           onClose={() => setSelectedGap(null)}
-          onResolve={() => {
-            alert("Gap Resolved! (Mock)");
-            setSelectedGap(null);
+          onResolve={async (proposals) => {
+            // Call Backend to validate
+            try {
+              const res = await fetch(`http://localhost:8000/api/gaps/${selectedGap.process_id}/validate`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  action: "confirm",
+                  validated_proposals: proposals
+                })
+              });
+
+              if (res.ok) {
+                const result = await res.json();
+                alert(result.message);
+                setSelectedGap(null);
+                // Refresh data 
+                window.location.reload();
+              } else {
+                alert("Validation failed");
+              }
+            } catch (e) {
+              console.error(e);
+              alert("Error validating gap");
+            }
           }}
         />
       )}

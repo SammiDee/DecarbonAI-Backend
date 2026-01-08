@@ -32,3 +32,6 @@ class AgentState(TypedDict):
     
     # Validation & Visualisation (Auditor Output)
     viz_ready_data: Any # Typé 'AuditorOutput' (Pydantic model) ou Dict
+    
+    # Gap Detection Results
+    gap_reports: List[Any]  # List[GapReport] dicts

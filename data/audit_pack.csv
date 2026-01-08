@@ -1,19 +1,21 @@
-process,resource_name,resource_carbon_impact,resource_unit,factor_name,computed_co2,factor_category
-Frais Généraux / Structure,Gaz naturel,9112.5,kgCO2e,Gaz naturel,9112.5,Unknown
-Frais Généraux / Structure,Électricité,1116.465,kgCO2e,Électricité mix moyen,1116.465,Unknown
-Conditionnement,Carton,1429.3333333333333,kgCO2e,Carton,1429.3333333333333,Unknown
-Logistique Aval,Gazole,13166.666666666668,kgCO2e,Gazole non routier,13166.666666666668,Unknown
-Frais Généraux / Structure,Gazole,15800.0,kgCO2e,Gazole non routier,15800.0,Unknown
-Conditionnement,Film plastique,825.0,kgCO2e,Films plastiques PET (pas recyclable) neuf,825.0,Unknown
-Logistique Aval,Palettes en bois,1431.3000000000002,kgCO2e,Bois d'oeuvre (construction),1431.3000000000002,Unknown
-Culture Amont,Eau,69.3,kgCO2e,Eau de reseau,69.3,Unknown
-Culture Amont,Gazole,38183.333333333336,kgCO2e,Gazole non routier,38183.333333333336,Unknown
-Logistique Aval,Transport de marchandises,306.25,kgCO2e,Articulé 34 à 40 tonnes,306.25,Unknown
-Culture Amont,Produits phytosanitaires,5704.0,kgCO2e,Phytosanitaire moyen,5704.0,Unknown
-Frais Généraux / Structure,Gazole,31600.0,kgCO2e,Gazole non routier,31600.0,Unknown
-Frais Généraux / Structure,Électricité,1255.5,kgCO2e,Électricité mix moyen,1255.5,Unknown
-Frais Généraux / Structure,Gaz naturel,7695.0,kgCO2e,Gaz naturel,7695.0,Unknown
-Conditionnement,Carton,1250.6666666666667,kgCO2e,Carton,1250.6666666666667,Unknown
-Culture Amont,Terreau,31.35,kgCO2e,Eau de reseau,31.35,Unknown
-Frais Généraux / Structure,Service d'assurance,323400.0,kgCO2e,"Assurance, réassurance, retraites (hors sécurité sociale) – 2023",323400.0,Unknown
-Frais Généraux / Structure,Services,387000.0,kgCO2e,Maintenance multitechnique,387000.0,Unknown
+process,resource_name,scope,category,resource_carbon_impact,resource_unit,factor_name,computed_co2,factor_category
+Frais Généraux / Structure,Gaz naturel,1,Poste 1 : Sources fixes de combustion,9112.5,kgCO2e,Gaz naturel,9112.5,Combustibles > Fossiles > Gazeux > Gaz naturel
+Frais Généraux / Structure,Électricité,2,Électricité,1339.2,kgCO2e,Électricité mix moyen,1339.2,Electricité > Mix réseau électrique > Autres pays du monde
+Conditionnement,Cartons d'emballage,3,1. Achats de biens et services,1340.0,kgCO2e,Carton,1340.0,"Achats de biens > Papier, carton"
+Logistique Aval,Gazole,3,Achats de biens et services,12833.333333333334,kgCO2e,Gazole routier,12833.333333333334,Combustibles > Fossiles > Liquides > Usage sources mobiles > Usage routier
+Logistique Aval,Gazole,1,Énergies (carburants mobiles),15400.0,kgCO2e,Gazole routier,15400.0,Combustibles > Fossiles > Liquides > Usage sources mobiles > Usage routier
+Culture Amont,Engrais NPK 15-15-15,3,Achats de biens et services,516.12,kgCO2e,Engrais binaire NP,516.12,"Achats de biens > Plastiques et produits chimiques > Produits chimiques > Engrais, phytosanitaires... > Engrais et composés azotés"
+Conditionnement,Film plastique,3,9. Achats de produits ou services,825.0,kgCO2e,Films plastiques PET (pas recyclable) neuf,825.0,Achats de biens > Plastiques et produits chimiques > Plastiques et caoutchouc > Polymères de l'éthylène
+Culture Amont,Eau,3,Achats de biens et services,69.3,kgCO2e,Eau de reseau,69.3,"Achats de biens > Eau,  traitement et distribution d'eau"
+Culture Amont,Gazole,1,Sources mobiles de combustion,38183.333333333336,kgCO2e,Gazole non routier,38183.333333333336,Combustibles > Fossiles > Liquides > Usage sources mobiles > Autres usages
+Logistique Aval,Gazole,3,Transport de marchandises,89833.33333333334,kgCO2e,Gazole routier,89833.33333333334,Combustibles > Fossiles > Liquides > Usage sources mobiles > Usage routier
+Culture Amont,Herbicide sélectif,3,Achats de biens et services,227.5,kgCO2e,Herbicide,227.5,"Achats de biens > Plastiques et produits chimiques > Produits chimiques > Engrais, phytosanitaires... > Phytosanitaires"
+Culture Amont,Électricité,3,1. Achats de biens et services,1116.0,kgCO2e,Électricité mix moyen,1116.0,Electricité > Mix réseau électrique > Autres pays du monde
+Frais Généraux / Structure,Électricité,2,Consommation d'énergie,1339.2,kgCO2e,Électricité mix moyen,1339.2,Electricité > Mix réseau électrique > Autres pays du monde
+Frais Généraux / Structure,Gaz naturel,1,1. Émissions directes (consommation énergétique),7695.0,kgCO2e,Gaz naturel,7695.0,Combustibles > Fossiles > Gazeux > Gaz naturel
+Conditionnement,Cartons d'emballage,3,Achats de biens et services,1340.0,kgCO2e,Carton,1340.0,"Achats de biens > Papier, carton"
+Culture Amont,Eau,3,Achats de biens et services,0.396,kgCO2e,Eau de reseau,0.396,"Achats de biens > Eau,  traitement et distribution d'eau"
+Frais Généraux / Structure,Services,3,Achats de biens et services,903.0,kgCO2e,Maintenance multitechnique,903.0,Achats de services > Autres services
+Frais Généraux / Structure,Services,3,9. Achats de produits ou services,387.0,kgCO2e,Maintenance multitechnique,387.0,Achats de services > Autres services
+Frais Généraux / Structure,Cartons d'emballage,1,Unknown,1206.0,kgCO2e,Carton,1206.0,"Achats de biens > Papier, carton"
+Frais Généraux / Structure,Gazole,1,Unknown,1308.24,kgCO2e,Gazole non routier,1308.24,Combustibles > Fossiles > Liquides > Usage sources mobiles > Autres usages

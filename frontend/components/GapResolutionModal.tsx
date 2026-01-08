@@ -7,7 +7,7 @@ import { useState } from "react";
 interface GapResolutionModalProps {
     gap: GapItem;
     onClose: () => void;
-    onResolve: () => void;
+    onResolve: (proposals: EnergyProposal[]) => void;
 }
 
 export function GapResolutionModal({ gap, onClose, onResolve }: GapResolutionModalProps) {
@@ -16,8 +16,7 @@ export function GapResolutionModal({ gap, onClose, onResolve }: GapResolutionMod
     );
 
     const handleConfirm = () => {
-        // Logic to save would go here
-        onResolve();
+        onResolve(proposals);
     };
 
     return (
@@ -80,8 +79,8 @@ export function GapResolutionModal({ gap, onClose, onResolve }: GapResolutionMod
                         </p>
 
                         <div className="space-y-4">
-                            {proposals.map(proposal => (
-                                <div key={proposal.id} className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 hover:border-indigo-300 transition-colors bg-white dark:bg-slate-800/50 shadow-sm">
+                            {proposals.map((proposal, index) => (
+                                <div key={proposal.id || `proposal-${index}`} className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 hover:border-indigo-300 transition-colors bg-white dark:bg-slate-800/50 shadow-sm">
                                     <div className="flex justify-between items-start mb-2">
                                         <h4 className="font-semibold text-slate-900 dark:text-white text-base">{proposal.resource}</h4>
                                         <span className="bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded-full font-medium">

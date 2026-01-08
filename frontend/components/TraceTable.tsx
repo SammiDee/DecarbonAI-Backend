@@ -50,7 +50,8 @@ export function TraceTable() {
                             <td className="px-4 py-3 font-medium">{row.process}</td>
                             <td className="px-4 py-3 text-muted-foreground">{row.resource_name}</td>
                             <td className="px-4 py-3 text-right font-mono">
-                                {Number(row.resource_qty).toLocaleString()} {row.resource_unit}
+                                {/* Fallback for quantity since backend sends computed totals mainly */}
+                                {row.resource_qty ? Number(row.resource_qty).toLocaleString() : "-"} {row.resource_unit}
                             </td>
                             <td className="px-4 py-3 truncate max-w-[200px]" title={row.factor_name}>
                                 {row.factor_name}

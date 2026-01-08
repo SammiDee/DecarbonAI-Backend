@@ -4,7 +4,9 @@ from src.core.state import AgentState
 from src.agents.ingestion import IngestionAgent
 from src.agents.modeler import ModelerAgent
 from src.agents.mapper import EmissionMapperAgent
+from src.agents.mapper import EmissionMapperAgent
 from src.agents.auditor import run_auditor_agent
+from src.agents.gap_detector import run_gap_detector_agent
 from src.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -82,6 +84,11 @@ def run_auditor(state: AgentState) -> dict:
     # It's a function, not a class method based on previous file read
     return run_auditor_agent(state)
 
+def run_gap_detector(state: AgentState) -> dict:
+    """Node 5: Gap Detector - Identifies missing data and generates questions."""
+    logging.info("--- Starting Node: Gap Detector ---")
+    return run_gap_detector_agent(state)
+
 # --- Graph Construction ---
 
 workflow = StateGraph(AgentState)
@@ -90,13 +97,15 @@ workflow.add_node("ingestion", run_ingestion)
 workflow.add_node("modeler", run_modeler)
 workflow.add_node("mapper", run_mapper)
 workflow.add_node("auditor", run_auditor)
+workflow.add_node("gap_detector", run_gap_detector)
 
 workflow.set_entry_point("ingestion")
 
 workflow.add_edge("ingestion", "modeler")
 workflow.add_edge("modeler", "mapper")
 workflow.add_edge("mapper", "auditor")
-workflow.add_edge("auditor", END)
+workflow.add_edge("auditor", "gap_detector")
+workflow.add_edge("gap_detector", END)
 
 # Compile
 app = workflow.compile()
