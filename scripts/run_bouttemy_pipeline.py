@@ -1,200 +1,238 @@
+#!/usr/bin/env python3
+"""
+Bouttemy Endives Pipeline - Updated for New Architecture
+
+Uses:
+- GraphManager singleton for graph management
+- create_initial_state for state initialization  
+- MCP-based ingestion
+- Parallel-ready workflow structure
+
+Run: uv run python scripts/run_bouttemy_pipeline.py
+"""
 import logging
 import sys
 import os
 import json
-import pickle
 
 # Ensure project root is in path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.core.state import AgentState
+from src.core.state import AgentState, create_initial_state
 from src.core.graph import CarbonGraph
+from src.core.graph_manager import GraphManager, get_graph_manager
 from src.agents.ingestion import IngestionAgent
-from src.agents.modeler import ModelerAgent as FluxBuilderAgent
+from src.agents.modeler import ModelerAgent
 from src.agents.mapper import EmissionMapperAgent
 from src.agents.auditor import run_auditor_agent
-from src.agents.analyst import run_analyst_agent
+from src.agents.gap_detector import run_gap_detector_agent
+from src.core.mcp import LocalFileMCPProvider
 
 # Setup Logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("BouttemyPipeline")
 
+
 def run_pipeline():
-    logger.info("🚀 Starting Bouttemy Endives Pipeline...")
+    logger.info("🚀 Starting Bouttemy Endives Pipeline (New Architecture)...")
     
-    # 1. Initialize State
-    state: AgentState = {
-        "ingested_data": {},
-        "graph_snapshot": None,
-        "viz_ready_data": None
-    }
+    # Initialize GraphManager and create a new graph
+    gm = get_graph_manager()
+    graph_id = gm.create_graph()
+    logger.info(f"📊 Created graph with ID: {graph_id[:8]}...")
     
-    # Files
+    # Collect file URIs
+    file_uris = []
     ledger_file = os.path.abspath("data/bouttemy_ledger.csv")
-    if not os.path.exists(ledger_file):
+    if os.path.exists(ledger_file):
+        file_uris.append(ledger_file)
+    else:
         logger.error(f"❌ Input file not found: {ledger_file}")
-        return
-
-    # ---------------------------------------------------------
-    # STEP 1: INGESTION
-    # ---------------------------------------------------------
-    logger.info("--- 📥 STEP 1: INGESTION ---")
-    ingest_agent = IngestionAgent()
-    ingested_results = ingest_agent.route_and_process(ledger_file)
+        return None
     
-    # Merging into state (simple dictionary merge for now)
-    state["ingested_data"].update(ingested_results)
-    
-    ledger_tx = state["ingested_data"].get("ledger_transactions", [])
-    logger.info(f"✅ CSV Ingestion complete. Found {len(ledger_tx)} transactions.")
-
-    # 1.5 Ingest Mock PDFs
+    # Add mock PDFs
     mock_dir = "data/input_mocks"
     if os.path.exists(mock_dir):
-        pdf_files = [f for f in os.listdir(mock_dir) if f.lower().endswith(".pdf")]
-        logger.info(f"📂 Found {len(pdf_files)} PDF files in {mock_dir}. Processing...")
-        
-        for pdf_file in pdf_files:
-            full_path = os.path.join(mock_dir, pdf_file)
-            try:
-                # Reuse agent
-                pdf_results = ingest_agent.route_and_process(full_path)
-                
-                # Merge into state lists
-                for key, items in pdf_results.items():
-                    if key not in state["ingested_data"]:
-                        state["ingested_data"][key] = []
-                    state["ingested_data"][key].extend(items)
-                    
-            except Exception as e:
-                logger.error(f"Failed to ingest {pdf_file}: {e}")
-                
-        logger.info("✅ PDF Ingestion complete.")
-    else:
-        logger.warning(f"⚠️ Mock dir {mock_dir} not found.")
+        pdf_files = [
+            os.path.abspath(os.path.join(mock_dir, f)) 
+            for f in os.listdir(mock_dir) 
+            if f.lower().endswith(".pdf")
+        ]
+        file_uris.extend(pdf_files)
+        logger.info(f"📂 Found {len(pdf_files)} PDF files in {mock_dir}")
+    
+    # Create initial state using the new architecture
+    state: AgentState = create_initial_state(file_uris, graph_id, tenant_id="default", client_id="default")
+    logger.info(f"✅ State initialized with {len(file_uris)} files")
+    
+    # ---------------------------------------------------------
+    # STEP 1: INGESTION (Using MCP)
+    # ---------------------------------------------------------
+    logger.info("--- 📥 STEP 1: INGESTION ---")
+    
+    # Create MCP provider for local files
+    mcp_provider = LocalFileMCPProvider(base_path=".")
+    ingest_agent = IngestionAgent(mcp_provider=mcp_provider)
+    
+    all_transactions = []
+    all_physical_docs = []
+    all_surfaces = []
+    all_sales = []
+    
+    for file_uri in file_uris:
+        try:
+            results = ingest_agent.route_and_process(file_uri)
+            all_transactions.extend(results.get("ledger_transactions", []))
+            all_physical_docs.extend(results.get("physical_documents", []))
+            all_surfaces.extend(results.get("surfaces", []))
+            all_sales.extend(results.get("sales", []))
+            logger.info(f"  ✅ Processed: {os.path.basename(file_uri)}")
+        except Exception as e:
+            logger.error(f"  ❌ Failed to process {file_uri}: {e}")
+            state["processing_errors"].append(f"{file_uri}: {str(e)}")
+    
+    # Update state with ingested data (keep as objects for modeler)
+    state["ledger_transactions"] = all_transactions
+    state["physical_documents"] = all_physical_docs
+    state["surfaces"] = all_surfaces
+    state["sales"] = all_sales
+    
+    logger.info(f"✅ Ingestion complete:")
+    logger.info(f"   - Transactions: {len(all_transactions)}")
+    logger.info(f"   - Physical Documents: {len(all_physical_docs)}")
+    logger.info(f"   - Surfaces: {len(all_surfaces)}")
+    logger.info(f"   - Sales: {len(all_sales)}")
 
     # ---------------------------------------------------------
     # STEP 2: MODELER (Flux Builder)
     # ---------------------------------------------------------
     logger.info("--- 🏗️ STEP 2: MODELER ---")
-    modeler = FluxBuilderAgent()
-    state = modeler.build_graph(state)
+    modeler = ModelerAgent()
     
-    graph = state["graph_snapshot"]
-    logger.info(f"DEBUG: Graph type is {type(graph)}")
-    # Check if graph is CarbonGraph wrapper or raw nx.DiGraph
-    # Note: nx.DiGraph has a 'graph' attribute (dict), so hasattr(..., 'graph') is ambiguous.
-    graph = state["graph_snapshot"]
-    logger.info(f"DEBUG: Graph type is {type(graph)}")
+    # The modeler now uses GraphManager internally
+    modeler_result = modeler.build_graph(state)
     
-    # Robust check:
-    # 1. If it acts like a graph (has .nodes), use it. (Covers raw networkx.DiGraph)
-    # 2. If it wraps a graph (has .graph which has .nodes), unwraps it. (Covers CarbonGraph)
-    if hasattr(graph, "nodes"):
-         nx_graph = graph
-    elif hasattr(graph, "graph") and hasattr(graph.graph, "nodes"):
-         nx_graph = graph.graph
-    else:
-         # Fallback
-         nx_graph = graph
-        
-    res_nodes = [n for n, d in nx_graph.nodes(data=True) if d.get("type") == "ResourceNode"]
-    logger.info(f"✅ Modeler complete. Graph has {nx_graph.number_of_nodes()} nodes.")
-    logger.info(f"   Resource Nodes identified: {len(res_nodes)}")
+    # Merge results back to state
+    state.update(modeler_result)
+    
+    # Get graph for inspection
+    graph_wrapper = gm.get_graph_for_tenant("default", "default", graph_id)
+    res_nodes = [n for n, d in graph_wrapper._graph.nodes(data=True) if d.get("type") == "ResourceNode"]
+    
+    logger.info(f"✅ Modeler complete. Graph has {graph_wrapper._graph.number_of_nodes()} nodes.")
+    logger.info(f"   ResourceNodes: {len(res_nodes)}")
     for r in res_nodes[:5]:
-        logger.info(f"   - {nx_graph.nodes[r]['data'].label}")
+        node_data = graph_wrapper._graph.nodes[r].get("data")
+        label = node_data.label if hasattr(node_data, "label") else node_data.get("label", str(r))
+        logger.info(f"   - {label}")
 
     # ---------------------------------------------------------
     # STEP 3: MAPPER (Emission Linking)
     # ---------------------------------------------------------
-    logger.info("--- 🔗 STEP 3: ID MAPPER ---")
+    logger.info("--- 🔗 STEP 3: MAPPER ---")
     mapper = EmissionMapperAgent()
-    state = mapper.map_resources(state)
     
+    # Mapper also uses GraphManager internally
+    mapper_result = mapper.map_resources(state)
+    state.update(mapper_result)
     
-    cg_check._graph = state["graph_snapshot"]
-    unmapped = cg_check.find_unmapped_resources()
-    
+    # Check unmapped resources
+    unmapped = graph_wrapper.find_unmapped_resources()
     logger.info(f"✅ Mapping complete. Unmapped resources remaining: {len(unmapped)}")
     if unmapped:
-        logger.warning(f"   Unmapped: {[u.label for u in unmapped]}")
+        for u in unmapped[:5]:
+            logger.warning(f"   ⚠️ Unmapped: {u.label}")
 
     # ---------------------------------------------------------
     # STEP 3.5: GAP DETECTOR
     # ---------------------------------------------------------
-    from src.agents.gap_detector import run_gap_detector_agent
     logger.info("--- 🕵️ STEP 3.5: GAP DETECTOR ---")
-    state = run_gap_detector_agent(state)
-    logger.info(f"✅ Gap Detection complete. Found {len(state.get('gap_reports', []))} gaps.")
+    gap_result = run_gap_detector_agent(state)
+    state.update(gap_result)
+    
+    gap_reports = state.get("gap_reports", [])
+    logger.info(f"✅ Gap Detection complete. Found {len(gap_reports)} gaps.")
+    for gap in gap_reports[:3]:
+        logger.info(f"   - {gap.get('process_name')}: {gap.get('severity')} (coverage: {gap.get('coverage_score', 0):.2f})")
 
     # ---------------------------------------------------------
     # STEP 4: AUDITOR (Calc & Viz)
     # ---------------------------------------------------------
     logger.info("--- 📐 STEP 4: AUDITOR ---")
-    state = run_auditor_agent(state)
+    auditor_result = run_auditor_agent(state)
+    state.update(auditor_result)
     
     viz_data = state.get("viz_ready_data")
-    if viz_data and viz_data.get("audit_status"):
+    if viz_data and isinstance(viz_data, dict) and viz_data.get("audit_status"):
         logger.info(f"✅ Auditor complete. Status: {viz_data['audit_status']}")
+        
         # Save output
         with open("data/bouttemy_audit_output.json", "w") as f:
-            json.dump(viz_data, f, indent=2)
+            json.dump(viz_data, f, indent=2, default=str)
         logger.info("   Saved JSON to data/bouttemy_audit_output.json")
     else:
-        logger.error("❌ Auditor returned no data.")
+        logger.warning("⚠️ Auditor returned incomplete or no data.")
+
+    # Save audit CSV
+    import pandas as pd
+    csv_path = "data/audit_pack.csv"
+    if os.path.exists(csv_path):
+        logger.info(f"   Audit Pack CSV available at: {csv_path}")
 
     # ---------------------------------------------------------
-    # STEP 5: ANALYST (Chat)
+    # STEP 5: ANALYST (Chat) - Optional Demo
     # ---------------------------------------------------------
     logger.info("--- 🧠 STEP 5: ANALYST ---")
-    query = "Quelles sont mes principales sources d'émissions et comment les réduire ?"
-    response = run_analyst_agent(state, query)
-    
-    logger.info(f"❓ User Query: {query}")
-    logger.info(f"💬 Analyst Answer: {response.get('answer')}")
-
-    # ---------------------------------------------------------
-    # SAVE GRAPH SNAPSHOT (for visualization)
-    # ---------------------------------------------------------
-    graph_path = "data/graph_snapshot.pkl"
-    with open(graph_path, "wb") as f:
-        pickle.dump(state["graph_snapshot"], f)
-    logger.info(f"💾 Graph snapshot saved to {graph_path}")
-
-    logger.info("🏁 Pipeline Finished Successfully.")
-
-    # --- SAVE TO LATEST_STATE FOR API ---
     try:
-        import networkx as nx
-        final_output = {
-            "status": "completed",
-            "processed_files": 1,
-            "ingested_data": state.get("ingested_data"),
-            "viz_ready_data": state.get("viz_ready_data"),
-            "audit_status": state.get("viz_ready_data", {}).get("audit_status", "UNKNOWN"),
-            # We need to extract gaps if they exist in state, but pipeline currently doesn't run GapDetector?
-            # Creating empty or retrieving if exists.
-            "gap_reports": state.get("gap_reports", []) 
-        }
+        from src.agents.analyst import run_analyst_agent
+        query = "Quelles sont mes principales sources d'émissions et comment les réduire ?"
+        response = run_analyst_agent(state, query)
         
-        # Serialize Graph
-        g_obj = state["graph_snapshot"]
-        if hasattr(g_obj, "_graph"): # CarbonGraph wrapper
-            g_obj = g_obj._graph
-        
-        final_output["graph_snapshot"] = nx.node_link_data(g_obj)
-
-        with open("data/latest_state.json", "w") as f:
-            json.dump(final_output, f, default=str, indent=2)
-        logger.info("✅ Saved full state to data/latest_state.json for API.")
+        logger.info(f"❓ User Query: {query}")
+        logger.info(f"💬 Analyst Answer: {response.get('answer', 'No answer')[:200]}...")
     except Exception as e:
-        logger.error(f"Failed to save latest_state.json: {e}")
+        logger.warning(f"⚠️ Analyst step skipped: {e}")
+
+    # ---------------------------------------------------------
+    # SAVE FINAL STATE
+    # ---------------------------------------------------------
+    logger.info("--- 💾 SAVING RESULTS ---")
     
-    return state  # Return for programmatic access
+    # Serialize the graph
+    graph_data = gm.serialize_graph_for_tenant("default", "default", graph_id)
+    
+    # Build final output
+    final_output = {
+        "status": "completed",
+        "processed_files": len(file_uris),
+        "graph_id": graph_id,
+        "graph_data": graph_data,
+        "viz_ready_data": viz_data,
+        "audit_status": viz_data.get("audit_status") if viz_data else "UNKNOWN",
+        "gap_reports": gap_reports,
+        "stats": {
+            "total_nodes": graph_wrapper._graph.number_of_nodes(),
+            "total_edges": graph_wrapper._graph.number_of_edges(),
+            "transactions_ingested": len(all_transactions),
+            "physical_docs_ingested": len(all_physical_docs)
+        }
+    }
+
+    with open("data/latest_state.json", "w") as f:
+        json.dump(final_output, f, default=str, indent=2)
+    logger.info("✅ Saved full state to data/latest_state.json")
+
+    logger.info("🏁 Pipeline Finished Successfully!")
+    logger.info(f"   Total nodes: {graph_wrapper._graph.number_of_nodes()}")
+    logger.info(f"   Total edges: {graph_wrapper._graph.number_of_edges()}")
+    
+    return state
+
 
 def main():
     """Entry point for the pipeline."""
     return run_pipeline()
+
 
 if __name__ == "__main__":
     main()

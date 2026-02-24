@@ -12,10 +12,8 @@ from datetime import datetime
 
 from src.core.state import AgentState
 from src.core.graph import CarbonGraph
-from src.domain.graph_schema import ProcessNode, ResourceNode, FlowEdge
-
-# Configure logging
-logging.basicConfig(level=logging.INFO)
+from src.core.graph_manager import GraphManager
+from src.domain.graph_schema import ProcessNode, ResourceNode, FlowEdge, FunctionalUnitNode
 logger = logging.getLogger(__name__)
 
 # =============================================================================
@@ -227,11 +225,18 @@ ENDIVE_SECTOR_CONFIG = SectorConfig(
         ],
         "FORCAGE": [
             ExpectedInput(
-                category="ENERGY", 
-                keywords=["Électricité", "Gaz naturel", "Chaleur"], 
+                category="ELECTRICITY", 
+                keywords=["Électricité", "Elec"], 
                 severity="CRITICAL", 
-                description="Énergie de chauffage et pompage",
-                expected_energy_types=["electricity", "gas"]
+                description="Électricité pour éclairage et pompage",
+                expected_energy_types=["electricity"]
+            ),
+            ExpectedInput(
+                category="HEATING", 
+                keywords=["Gaz naturel", "Chaleur", "Gaz", "Fioul"], 
+                severity="CRITICAL", 
+                description="Énergie thermique pour chauffage des caves",
+                expected_energy_types=["gas"]
             ),
             ExpectedInput(
                 category="WATER", 
@@ -308,24 +313,40 @@ class GapDetectorAgent:
         """
         context = InferredContext()
         
-        # 1. Chercher le volume de production (via SalesFlow ou ProductionNode)
+        # 1. Chercher d'abord un nœud Functional Unit (Volume de production métier)
+        for node_id, attrs in graph.graph.nodes(data=True):
+            node_data = attrs.get("data")
+            if isinstance(node_data, FunctionalUnitNode):
+                qty = getattr(node_data, "quantity", 0.0)
+                unit = getattr(node_data, "unit", "").lower()
+                
+                if unit in ["t", "tonnes", "tonne"]:
+                    if context.production_volume_t is None: context.production_volume_t = 0
+                    context.production_volume_t += qty
+                    context.data_sources.append(f"Volume production unifié: {qty}t")
+                elif unit == "kg":
+                    if context.production_volume_t is None: context.production_volume_t = 0
+                    context.production_volume_t += (qty / 1000)
+                    context.data_sources.append(f"Volume production unifié: {qty/1000}t")
+        
+        # 1bis. Sinon, Chercher le volume de production dans les Sales (Fallback)
+        # Et collecter les ressources de toute façon
         for node_id, attrs in graph.graph.nodes(data=True):
             node_data = attrs.get("data")
             if isinstance(node_data, ResourceNode):
                 label_lower = node_data.label.lower()
                 
-                # Détecter les ventes/production
-                if "endive" in label_lower or "chicon" in label_lower:
-                    # Chercher les edges pour trouver la quantité
+                # Seulement si on n'a pas trouvé de FunctionalUnit
+                if context.production_volume_t is None and ("endive" in label_lower or "chicon" in label_lower):
                     for u, v, edge_data in graph.graph.edges(data=True):
                         if u == node_id or v == node_id:
                             quantity = edge_data.get("quantity", 0)
                             unit = edge_data.get("unit", "").lower()
                             if unit in ["t", "tonnes", "tonne"]:
-                                context.production_volume_t = quantity
+                                context.production_volume_t = (context.production_volume_t or 0) + quantity
                                 context.data_sources.append(f"Production: {quantity}t (ventes)")
                             elif unit == "kg":
-                                context.production_volume_t = quantity / 1000
+                                context.production_volume_t = (context.production_volume_t or 0) + (quantity / 1000)
                                 context.data_sources.append(f"Production: {quantity/1000}t (ventes)")
                 
                 # Collecter les ressources existantes
@@ -565,7 +586,7 @@ class GapDetectorAgent:
         
         return list(set(missing_types))  # Deduplicate
 
-    def run_gap_detector(self, state: AgentState) -> AgentState:
+    def run_gap_detector(self, state: AgentState) -> dict:
         """
         Pipeline de détection intelligente:
         1. Scanner le graphe pour les gaps
@@ -573,12 +594,20 @@ class GapDetectorAgent:
         3. Générer des propositions pré-calculées
         4. Retourner des rapports avec estimations prêtes à valider
         """
-        if not state.get("graph_snapshot"):
-            logger.warning("No graph snapshot found in state.")
-            return state
-
-        graph = CarbonGraph()
-        graph._graph = state["graph_snapshot"]
+        # Get graph from GraphManager
+        graph_id = state.get("graph_id")
+        if not graph_id:
+            logger.warning("No graph_id in state. Skipping gap detector.")
+            return {}
+        
+        tenant_id = state.get("tenant_id", "default")
+        client_id = state.get("client_id", "default")
+        gm = GraphManager.get_instance()
+        if not gm.has_graph_for_tenant(tenant_id, client_id, graph_id):
+            logger.warning(f"Graph {graph_id} not found for tenant {tenant_id}/{client_id}. Skipping gap detector.")
+            return {}
+        
+        graph = gm.get_graph_for_tenant(tenant_id, client_id, graph_id)
 
         gap_reports: List[GapReport] = []
 
@@ -588,14 +617,15 @@ class GapDetectorAgent:
             if not isinstance(node_data, ProcessNode):
                 continue
             
-            process_key = node_data.properties.get("key")
+            process_key = node_data.properties.get("process_id") or node_data.properties.get("key")
             if not process_key or process_key not in self.config.process_expectations:
                 continue
 
             expected_inputs = self.config.process_expectations[process_key]
             
-            # 2. Identifier les catégories présentes
+            # 2. Identifier les catégories présentes et les ressources manquantes (MISSING)
             present_categories: Set[str] = set()
+            missing_resources: List[ResourceNode] = []
             for u, v, data in graph.graph.in_edges(node_id, data=True):
                 source_node_attrs = graph.graph.nodes[u]
                 source_node_data = source_node_attrs.get("data")
@@ -603,6 +633,9 @@ class GapDetectorAgent:
                     cat = self._get_input_category(source_node_data.label)
                     if cat:
                         present_categories.add(cat)
+                    qual = source_node_data.properties.get("data_quality")
+                    if qual in ("MISSING", "MONETARY_ESTIMATE", "BENCHMARK"):
+                        missing_resources.append(source_node_data)
 
             # 3. Calculer le coverage
             total_expected = len(expected_inputs)
@@ -610,15 +643,26 @@ class GapDetectorAgent:
             
             coverage_score = (total_expected - len(missing_inputs)) / total_expected if total_expected > 0 else 1.0
             
+            if missing_resources:
+                coverage_score = max(0.0, coverage_score - (0.5 * len(missing_resources)))
+            
             # 4. Si gap détecté, faire l'analyse intelligente
-            if missing_inputs:
+            if missing_inputs or missing_resources:
                 severity = "LOW"
                 if any(m.severity == "CRITICAL" for m in missing_inputs):
                     severity = "CRITICAL"
                 elif any(m.severity == "MEDIUM" for m in missing_inputs):
                     severity = "MEDIUM"
+                if missing_resources:
+                    severity = "CRITICAL"
 
                 missing_types = list(set(m.category for m in missing_inputs))
+                for res in missing_resources:
+                    qual = res.properties.get("data_quality")
+                    if qual in ("MONETARY_ESTIMATE", "BENCHMARK"):
+                        missing_types.append(f"Estimation Monétaire (à préciser): {res.label}")
+                    else:
+                        missing_types.append(f"Erreur Mapping / Donnée Manquante: {res.label}")
                 
                 # ===== NOUVEAU: Analyse contextuelle =====
                 context = self._gather_context(graph, str(node_id))
@@ -679,12 +723,12 @@ class GapDetectorAgent:
                 "smart_proposal": r.smart_proposal
             }
         
-        state["gap_reports"] = [serialize_report(r) for r in gap_reports]
-        
-        return state
+        return {
+            "gap_reports": [serialize_report(r) for r in gap_reports]
+        }
 
 
-def run_gap_detector_agent(state: AgentState) -> AgentState:
+def run_gap_detector_agent(state: AgentState) -> dict:
     """Wrapper pour LangGraph."""
     agent = GapDetectorAgent()
     return agent.run_gap_detector(state)

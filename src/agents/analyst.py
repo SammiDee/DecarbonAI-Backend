@@ -15,10 +15,11 @@ from src.domain.viz_schemas import AuditorOutput
 logger = logging.getLogger(__name__)
 
 # --- Configuration ---
-# User requested "gemini-1.5-pro" but it is unavailable in europe-west9.
-# Falling back to "gemini-2.5-flash" which is verified working.
+from src.core.config import settings
+
+# Using Gemini 2.5 Flash for fast inference
 MODEL_NAME = "gemini-2.5-flash" 
-LOCATION = "europe-west9"
+LOCATION = settings.LOCATION
 
 # --- Output Schema ---
 class AnalysisOutput(BaseModel):

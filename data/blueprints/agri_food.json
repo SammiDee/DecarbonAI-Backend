@@ -1,0 +1,196 @@
+{
+    "sector_id": "agri_food",
+    "sector_name": "Agri-Alimentaire (Production Légumière sous Abri)",
+    "description": "Secteur pilote basé sur le cas Bouttemy (production d'endives hydroponiques). Couvre les processus de culture amont, forçage hydroponique, conditionnement, logistique aval et frais généraux de structure. Conforme à la méthodologie Bilan Carbone® v8 de l'Association Bilan Carbone (ABC).",
+    "methodology": "Bilan Carbone® v8",
+    "bilan_carbone_version": "v8",
+    "default_fallback_process_id": "STRUCTURE",
+    "processes": [
+        {
+            "id": "CULTURE",
+            "label": "Culture Amont",
+            "description": "Production agricole des racines d'endives (chicons) en plein champ avant le forçage. Inclut les intrants agricoles (semences, engrais, herbicides, phytosanitaires) et le travail du sol.",
+            "expected_inputs": [
+                "Semences",
+                "Engrais azotés",
+                "Herbicides",
+                "Phytosanitaires",
+                "Gazole agricole",
+                "Racines d'endives"
+            ],
+            "expected_outputs": [
+                "Racines d'endives (chicons)"
+            ],
+            "bilan_carbone_posts": [
+                "Post 1 - Intrants (Engrais et Phytosanitaires)",
+                "Post 19 - Combustion de carburant (Machinisme agricole)"
+            ],
+            "scope": 3,
+            "keywords": [
+                "semence",
+                "engrais",
+                "herbicide",
+                "phyto",
+                "cooperl",
+                "coopérative agricole",
+                "agrofourniture",
+                "agri nord",
+                "culture",
+                "champ",
+                "terrasse",
+                "tracteur"
+            ]
+        },
+        {
+            "id": "FORCAGE",
+            "label": "Forçage Hydroponique",
+            "description": "Forçage des racines d'endives en caves climatisées (chambres de forçage). Processus hautement énergivore en électricité et en chaleur (gaz naturel ou fuel pour le chauffage). C'est le principal poste émetteur de CO2 de la filière endivière.",
+            "expected_inputs": [
+                "Électricité",
+                "Gaz naturel",
+                "Fioul domestique",
+                "Eau de process",
+                "Engrais hydroponie"
+            ],
+            "expected_outputs": [
+                "Endives (chicons blancs)"
+            ],
+            "bilan_carbone_posts": [
+                "Post 2 - Énergie (Électricité)",
+                "Post 3 - Énergie (Combustibles fossiles, Gaz)",
+                "Post 4 - Énergie (Combustibles fossiles, Fioul)"
+            ],
+            "scope": 2,
+            "keywords": [
+                "engie",
+                "edf",
+                "total énergie",
+                "gaz",
+                "gaz naturel",
+                "électricité",
+                "fioul",
+                "fuel",
+                "chauffage",
+                "serres",
+                "caves",
+                "forcage",
+                "forçage",
+                "grdf",
+                "primagaz",
+                "elec",
+                "kwh",
+                "mwh"
+            ]
+        },
+        {
+            "id": "CONDITIONNEMENT",
+            "label": "Conditionnement & Emballage",
+            "description": "Tri, calibrage, lavage et conditionnement des endives dans des emballages (caisses cartons, barquettes, films plastiques). Inclut également la maintenance des équipements de conditionnement.",
+            "expected_inputs": [
+                "Carton d'emballage",
+                "Barquette plastique",
+                "Film plastique",
+                "Bandeaux papier",
+                "Eau de lavage"
+            ],
+            "expected_outputs": [
+                "Endives conditionnées (colis)"
+            ],
+            "bilan_carbone_posts": [
+                "Post 9 - Achats de matières premières (Emballages)",
+                "Post 10 - Achats de matières premières (Plastiques)"
+            ],
+            "scope": 3,
+            "keywords": [
+                "smurfit",
+                "kappa",
+                "ds smith",
+                "emballage",
+                "carton",
+                "barquette",
+                "film",
+                "plastique",
+                "conditionnement",
+                "packaging",
+                "etiquette",
+                "papier",
+                "banderole",
+                "intercalaire"
+            ]
+        },
+        {
+            "id": "LOGISTIQUE",
+            "label": "Logistique Aval & Transport",
+            "description": "Transport des endives conditionnées vers les clients (MIN de Rungis, GMS, exportation). Inclut le transport amont des intrants (fret entrant) et le transport aval (expédition). Conforme aux postes TC (Transport et Communication) du Bilan Carbone®.",
+            "expected_inputs": [
+                "Carburant (Transport aval)",
+                "Prestations de transport",
+                "Palettes bois"
+            ],
+            "expected_outputs": [
+                "Livraisons clients (t.km)"
+            ],
+            "bilan_carbone_posts": [
+                "Post 16 - Transport de marchandises aval (Scope 3)",
+                "Post 17 - Transport de marchandises amont (Scope 3)",
+                "Post 19 - Déplacements professionnels et livraisons"
+            ],
+            "scope": 3,
+            "keywords": [
+                "transport",
+                "fret",
+                "messagerie",
+                "tnt",
+                "chronopost",
+                "geodis",
+                "dhl",
+                "kuehne",
+                "nafta",
+                "rungis",
+                "livraison",
+                "camion",
+                "transitaire",
+                "logistique",
+                "expédition",
+                "palette",
+                "schenker"
+            ]
+        },
+        {
+            "id": "STRUCTURE",
+            "label": "Frais Généraux & Structure",
+            "description": "Toutes les dépenses de fonctionnement général de l'entreprise qui ne peuvent être attribuées directement à un processus de production : assurances, honoraires, fournitures de bureau, télécommunications, loyers, etc.",
+            "expected_inputs": [
+                "Services divers",
+                "Assurance",
+                "Honoraires",
+                "Fournitures de bureau",
+                "Télécommunications"
+            ],
+            "expected_outputs": [],
+            "bilan_carbone_posts": [
+                "Post 12 - Achats de services (Services généraux)",
+                "Post 13 - Achats de services (Informatique et télécommunications)"
+            ],
+            "scope": 3,
+            "keywords": [
+                "assurance",
+                "mutuelle",
+                "expert comptable",
+                "avocat",
+                "honoraires",
+                "bureau",
+                "fournitures",
+                "orange",
+                "sfr",
+                "téléphone",
+                "internet",
+                "loyer",
+                "location",
+                "banque",
+                "frais bancaires",
+                "cotisation"
+            ]
+        }
+    ]
+}

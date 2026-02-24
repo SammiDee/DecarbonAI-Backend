@@ -11,7 +11,7 @@ wheels/
 .env
 
 # AI assistant instructions (local only)
-AI_INSTRUCTIONS.md
+# AI_INSTRUCTIONS.md
 
 # macOS system files
 .DS_Store
@@ -35,3 +35,13 @@ data/bouttemy_audit_output.json
 
 # Node modules (frontend)
 node_modules/
+
+# Log files
+*.log
+frontend/*.log
+
+# Scratch / null files
+dev.null
+
+# Root-level debug/scratch test scripts (not part of the test suite)
+/test_*.py

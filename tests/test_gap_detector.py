@@ -4,6 +4,7 @@ from src.core.graph import CarbonGraph
 from src.domain.graph_schema import ProcessNode, ResourceNode
 from src.agents.gap_detector import GapDetectorAgent, run_gap_detector_agent
 from src.core.state import AgentState
+from src.core.graph_manager import GraphManager
 
 def test_gap_detector_orphan_node():
     """
@@ -28,19 +29,28 @@ def test_gap_detector_orphan_node():
     graph_wrapper.add_node(res_node)
     graph_wrapper.add_flow(res_node, culture_node, 1000, "kg") # Connected to Culture, not Forçage
 
-    # 2. Setup State
+    # 2. Setup GraphManager
+    gm = GraphManager.get_instance()
+    graph_id = "test-gap-graph"
+    tenant_id = "test-tenant"
+    client_id = "test-client"
+    gm._graphs[f"{tenant_id}_{client_id}_{graph_id}"] = graph_wrapper
+
+    # 3. Setup State
     state: AgentState = {
+        "tenant_id": tenant_id,
+        "client_id": client_id,
+        "graph_id": graph_id,
         "gcs_file_uris": [],
         "ledger_transactions": [],
         "physical_documents": [],
         "surfaces": [],
         "sales": [],
         "processing_errors": [],
-        "graph_snapshot": graph_wrapper.graph,
         "viz_ready_data": None
     }
 
-    # 3. Run Agent
+    # 4. Run Agent
     agent = GapDetectorAgent()
     updated_state = agent.run_gap_detector(state)
 
@@ -57,12 +67,10 @@ def test_gap_detector_orphan_node():
     assert "ENERGY" in forcage_report["missing_data_types"]
     assert forcage_report["coverage_score"] == 0.0
     
-    # Check questions
-    questions = forcage_report["suggested_questions"]
-    assert len(questions) > 0
-    energy_q = next((q for q in questions if "énergie" in q["text"].lower()), None)
-    assert energy_q is not None
-    assert energy_q["level"] == 1
+    # Check smart proposals
+    smart_prop = forcage_report["smart_proposal"]
+    assert "proposals" in smart_prop
+    assert len(smart_prop["proposals"]) > 0
 
 def test_gap_detector_partial_coverage():
     """
@@ -81,8 +89,16 @@ def test_gap_detector_partial_coverage():
     graph_wrapper.add_node(carton_node)
     graph_wrapper.add_flow(carton_node, cond_node, 500, "kg")
 
+    gm = GraphManager.get_instance()
+    graph_id = "test-gap-graph-2"
+    tenant_id = "test-tenant"
+    client_id = "test-client"
+    gm._graphs[f"{tenant_id}_{client_id}_{graph_id}"] = graph_wrapper
+
     state: AgentState = {
-        "graph_snapshot": graph_wrapper.graph
+        "tenant_id": tenant_id,
+        "client_id": client_id,
+        "graph_id": graph_id
     }
 
     agent = GapDetectorAgent()

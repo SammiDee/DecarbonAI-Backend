@@ -220,6 +220,73 @@ class PDFMocker:
         c.save()
         return path
 
+    def create_standard_invoice(self, date_str, issuer, client, invoice_num, items, total_ht, tva_rate, total_tva, total_ttc):
+        safe_date = date_str.replace("/", "-")
+        filename = f"{invoice_num}_{self.noise_level}.pdf"
+        path = os.path.join(self.output_dir, filename)
+        
+        c = canvas.Canvas(path, pagesize=A4)
+        width, height = A4
+        
+        c.saveState()
+        self._apply_rotation(c)
+        
+        # Header - Issuer
+        c.setFont("Helvetica-Bold", 20)
+        c.setFillColor(colors.black)
+        c.drawString(2*cm, height - 3*cm, issuer)
+        
+        # Header - Client
+        c.setFont("Helvetica", 12)
+        c.drawString(12*cm, height - 4*cm, "Facturé à:")
+        c.setFont("Helvetica-Bold", 12)
+        c.drawString(12*cm, height - 4.5*cm, client)
+        
+        # Invoice Info
+        c.setFont("Helvetica", 10)
+        c.drawString(2*cm, height - 5*cm, f"Facture N°: {invoice_num}")
+        c.drawString(2*cm, height - 5.5*cm, f"Date: {date_str}")
+        
+        # Table Header
+        y = height - 8*cm
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(2*cm, y, "Description")
+        c.drawString(10*cm, y, "Qté")
+        c.drawString(13*cm, y, "PU HT")
+        c.drawString(16*cm, y, "Total HT")
+        c.line(2*cm, y - 0.2*cm, 19*cm, y - 0.2*cm)
+        
+        # Items
+        y -= 1*cm
+        c.setFont("Helvetica", 10)
+        for item in items:
+            desc, qty, pu, line_ht = item
+            c.drawString(2*cm, y, desc)
+            c.drawString(10*cm, y, str(qty))
+            c.drawString(13*cm, y, f"{pu:.2f} €")
+            c.drawString(16*cm, y, f"{line_ht:.2f} €")
+            y -= 0.6*cm
+            
+        c.line(2*cm, y, 19*cm, y)
+        
+        # Totals
+        y -= 1*cm
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(12*cm, y, "Total HT:")
+        c.drawString(16*cm, y, f"{total_ht:.2f} €")
+        y -= 0.6*cm
+        c.drawString(12*cm, y, f"TVA ({(tva_rate*100):.1f}%):")
+        c.drawString(16*cm, y, f"{total_tva:.2f} €")
+        y -= 0.6*cm
+        c.setFont("Helvetica-Bold", 12)
+        c.drawString(12*cm, y, "Total TTC:")
+        c.drawString(16*cm, y, f"{total_ttc:.2f} €")
+        
+        self._draw_noise(c, width, height)
+        c.restoreState()
+        c.save()
+        return path
+
 def main():
     parser = argparse.ArgumentParser(description="Generate mock invoices/receipts PDF.")
     parser.add_argument("--noise", type=float, default=0.2, help="Noise level (0.0 to 1.0)")
@@ -229,78 +296,41 @@ def main():
     
     mocker = PDFMocker(args.output, args.noise)
     
-    print(f"Generating Reconcilable Documents matching 'data/bouttemy_ledger.csv'...")
+    print(f"Generating Reconcilable Documents matching the new FEC setup...")
     
-    # =====================================================
-    # EXISTING ENTRIES (January - March 2023)
-    # =====================================================
-    
-    # 1. EDF Bill (Reconciles with 2023-01-20 / 1200.50 EUR)
-    f1 = mocker.create_edf_bill("20/01/2023", kwh_amount=6000, total_eur=1200.50)
-    print(f"Created {f1} (Matches Ledger EDF Janvier)")
+    # 1. Invoice ACH-26-001 (Supplier: AgriSemences SARL)
+    items1 = [("Semences d'endives (variété X)", 50, 90.00, 4500.00)]
+    f1 = mocker.create_standard_invoice("01/03/2026", "AgriSemences SARL", "Bouttemy Endives", "ACH-26-001", items1, 4500.00, 0.10, 450.00, 4950.00)
+    print(f"Created {f1}")
 
-    # 2. TotalEnergies (Reconciles with 2023-03-12 / 600.00 EUR)
-    f2 = mocker.create_fuel_bill("12/03/2023", liters=414, total_eur=600.00)
-    print(f"Created {f2} (Matches Ledger TOTAL Carburant)")
-    
-    # 3. SMURFIT KAPPA (Reconciles with 2023-02-05 / 3200.00 EUR)
-    f3 = mocker.create_delivery_note("05/02/2023", "SMURFIT KAPPA", "Cartons d'emballage", 2000) # 2 Tonnes
-    print(f"Created {f3} (Matches Ledger SMURFIT Février)")
-    
-    # 4. VILMORIN (Reconciles with 2023-02-10 / 850.00 EUR)
-    f4 = mocker.create_delivery_note("10/02/2023", "VILMORIN", "Semences Endives", 150) # 150 kg
-    print(f"Created {f4} (Matches Ledger VILMORIN)")
-    
-    # =====================================================
-    # NEW ENTRIES (Extended Dataset)
-    # =====================================================
-    
-    # 5. YARA FRANCE - Engrais NPK (2023-01-25 / 1800 EUR)
-    f5 = mocker.create_delivery_note("25/01/2023", "YARA FRANCE", "Engrais NPK 15-15-15", 800) # 800 kg
-    print(f"Created {f5} (Matches Ledger YARA)")
-    
-    # 6. RAJA - Film plastique (2023-02-15 / 450 EUR)
-    f6 = mocker.create_delivery_note("15/02/2023", "RAJA", "Film étirable palette", 120) # 120 kg
-    print(f"Created {f6} (Matches Ledger RAJA)")
-    
-    # 7. PALETTES DU NORD (2023-02-20 / 780 EUR)
-    f7 = mocker.create_delivery_note("20/02/2023", "PALETTES DU NORD", "Palettes bois EUR", 200) # ~200 units = poids fictif
-    print(f"Created {f7} (Matches Ledger PALETTES)")
-    
-    # 8. TOTAL ENERGIES - GNR Tracteur (2023-03-20 / 1450 EUR)
-    f8 = mocker.create_fuel_bill("20/03/2023", liters=1000, total_eur=1450.00)
-    print(f"Created {f8} (Matches Ledger TOTAL GNR)")
-    
-    # 9. BAYER AGRI - Phytosanitaires (2023-04-10 / 620 EUR)
-    f9 = mocker.create_delivery_note("10/04/2023", "BAYER AGRI", "Herbicide sélectif", 25) # 25 L
-    print(f"Created {f9} (Matches Ledger BAYER)")
-    
-    # 10. EDF Mai (2023-05-01 / 1350 EUR)
-    f10 = mocker.create_edf_bill("01/05/2023", kwh_amount=7200, total_eur=1350.00)
-    print(f"Created {f10} (Matches Ledger EDF Mai)")
-    
-    # 11. SMURFIT KAPPA Mai (2023-05-20 / 2800 EUR)
-    f11 = mocker.create_delivery_note("20/05/2023", "SMURFIT KAPPA", "Cartons d'emballage", 1800) # 1.8 Tonnes
-    print(f"Created {f11} (Matches Ledger SMURFIT Mai)")
-    
-    # 12. KLASMANN - Terreau (2023-06-01 / 950 EUR)
-    f12 = mocker.create_delivery_note("01/06/2023", "KLASMANN", "Terreau professionnel", 3000) # 3000 kg = 3 tonnes
-    print(f"Created {f12} (Matches Ledger KLASMANN)")
-    
-    # 13. VEOLIA - Eau irrigation (2023-03-05 / 2100 EUR)
-    f13 = mocker.create_water_bill("05/03/2023", m3_amount=850, total_eur=2100.00)
-    print(f"Created {f13} (Matches Ledger VEOLIA)")
-    
-    # =====================================================
-    # SERVICES (No physical doc - Monetary Estimate expected)
-    # These DON'T have PDFs: LOXAM, KUHN, GROUPAMA, FIDUCIAL, GEODIS, ENGIE
-    # =====================================================
-    
-    # Orphan PDF for testing
-    f99 = mocker.create_delivery_note("01/04/2023", "UnknownSupplier", "Mystery Box", 10)
-    print(f"Created {f99} (Orphan PDF)")
+    # 2. Invoice ACH-26-002 (Supplier: EngraisPhyto Pro)
+    items2 = [("Engrais NPK 15-15-15", 30, 100.00, 3000.00)]
+    f2 = mocker.create_standard_invoice("15/05/2026", "EngraisPhyto Pro", "Bouttemy Endives", "ACH-26-002", items2, 3000.00, 0.20, 600.00, 3600.00)
+    print(f"Created {f2}")
 
-    print("Done.")
+    # 3. Invoice ACH-26-003 (Supplier: ETA des Flandres)
+    items3 = [("Prestation d'arrachage - Hectares", 10, 250.00, 2500.00)]
+    f3 = mocker.create_standard_invoice("10/10/2026", "ETA des Flandres", "Bouttemy Endives", "ACH-26-003", items3, 2500.00, 0.20, 500.00, 3000.00)
+    print(f"Created {f3}")
+
+    # 4. Invoice VEN-26-001 (Client: Coopérative Leroux)
+    items4 = [("Récolte racines d'endives (Tonnes)", 200, 200.00, 40000.00)]
+    f4 = mocker.create_standard_invoice("05/11/2026", "Bouttemy Endives", "Coopérative Leroux", "VEN-26-001", items4, 40000.00, 0.055, 2200.00, 42200.00)
+    print(f"Created {f4}")
+
+    # 5. Utilis Bill EDF
+    f5 = mocker.create_edf_bill("01/06/2026", kwh_amount=6000, total_eur=1440.00)
+    print(f"Created {f5}")
+
+    # 6. Utility Bill Veolia
+    f6 = mocker.create_water_bill("05/07/2026", m3_amount=500, total_eur=896.75)
+    print(f"Created {f6}")
+
+    # 7. Utility Bill Total Energies
+    f7 = mocker.create_fuel_bill("12/08/2026", liters=1035, total_eur=1800.00)
+    print(f"Created {f7}")
+
+    print("Done generating 7 PDFs matching FEC scenarios.")
 
 if __name__ == "__main__":
     main()

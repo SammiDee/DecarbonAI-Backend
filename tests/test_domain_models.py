@@ -7,7 +7,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from src.domain.models import (
     LedgerTransaction, 
-    EnergyBill, 
+    PhysicalDocument, 
     AgriculturalSurface, 
     SalesFlow
 )
@@ -28,14 +28,16 @@ def test_models():
     print(f"✅ LedgerTransaction created: {ledger.label} - {ledger.amount} {ledger.currency}")
 
     # 2. Energy
-    bill = EnergyBill(
+    bill = PhysicalDocument(
         origin_file_uri="gs://bucket/facture.pdf",
+        document_type="ENERGY_BILL",
         site_name="Usine Nord",
-        energy_type="Electricity",
-        quantity_kwh=1000.0,
+        resource_label="Electricity",
+        quantity=1000.0,
+        unit="kWh",
         amount_eur=150.0
     )
-    print(f"✅ EnergyBill created: {bill.site_name} - {bill.quantity_kwh} kWh")
+    print(f"✅ PhysicalDocument created: {bill.site_name} - {bill.quantity} {bill.unit}")
 
     # 3. Surface
     surface = AgriculturalSurface(
@@ -49,17 +51,19 @@ def test_models():
     # 4. Sales
     sale = SalesFlow(
         origin_file_uri="gs://bucket/ventes.csv",
-        product="Endives",
-        quantity_tonnes=20.0,
+        product_name="Endives",
+        quantity=20.0,
+        unit="Tonnes",
+        revenue=2000.0,
         destination="Paris"
     )
-    print(f"✅ SalesFlow created: {sale.product} - {sale.quantity_tonnes} t")
+    print(f"✅ SalesFlow created: {sale.product_name} - {sale.quantity} {sale.unit}")
 
     # 5. State
     state: AgentState = {
         "gcs_file_uris": ["gs://bucket/file.csv"],
         "ledger_transactions": [ledger],
-        "energy_bills": [bill],
+        "physical_documents": [bill],
         "surfaces": [surface],
         "sales": [sale],
         "processing_errors": [],

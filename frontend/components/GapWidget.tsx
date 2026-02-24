@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { GapData, GapItem } from "@/types/gap";
 import { AlertCircle, ChevronRight, CheckCircle2 } from "lucide-react";
+import { apiFetch, API_URL } from "@/lib/api";
 
 interface GapWidgetProps {
     onGapClick?: (gap: GapItem) => void;
@@ -12,7 +13,7 @@ export function GapWidget({ onGapClick }: GapWidgetProps) {
     const [data, setData] = useState<GapData | null>(null);
 
     useEffect(() => {
-        fetch("http://127.0.0.1:8000/api/gaps")
+        apiFetch(`${API_URL}/api/gaps`)
             .then((res) => {
                 if (!res.ok) throw new Error("Gaps not available");
                 return res.json();
@@ -63,8 +64,8 @@ export function GapWidget({ onGapClick }: GapWidgetProps) {
 
                             <div className="flex items-center gap-4 text-xs text-slate-500">
                                 <div className="flex gap-1">
-                                    {gap.missing_data_types.map(t => (
-                                        <span key={t} className="bg-slate-100 px-1.5 py-0.5 rounded text-[10px] font-medium tracking-wide">
+                                    {gap.missing_data_types.map((t, idx) => (
+                                        <span key={`${t}-${idx}`} className="bg-slate-100 px-1.5 py-0.5 rounded text-[10px] font-medium tracking-wide">
                                             {t}
                                         </span>
                                     ))}

@@ -1,7 +1,13 @@
 "use server";
-import { revalidatePath } from "next/cache";
 
-const BACKEND_URL = "http://127.0.0.1:8000";
+// Use environment variable with fallback for local development
+const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8000";
+
+// Hardcoded for POC — in production read from auth session (Clerk/NextAuth JWT)
+const TENANT_HEADERS = {
+    "X-Tenant-ID": process.env.TENANT_ID || "demo_tenant",
+    "X-Client-ID": process.env.CLIENT_ID || "demo_client",
+};
 
 export async function uploadFiles(formData: FormData) {
     try {
@@ -19,6 +25,7 @@ export async function uploadFiles(formData: FormData) {
 
             const uploadRes = await fetch(`${BACKEND_URL}/api/upload`, {
                 method: "POST",
+                headers: { ...TENANT_HEADERS },
                 body: singleFormData,
             });
 
@@ -32,14 +39,15 @@ export async function uploadFiles(formData: FormData) {
         console.log("Triggering backend pipeline (background)...");
         const triggerRes = await fetch(`${BACKEND_URL}/api/trigger`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", ...TENANT_HEADERS },
             body: JSON.stringify({ file_uris: fileUris }),
         });
 
         if (!triggerRes.ok) throw new Error("Pipeline trigger failed");
         const triggerData = await triggerRes.json();
 
-        revalidatePath("/");
+        // NOTE: Removed revalidatePath("/") which was causing page reload
+        // The dashboard will fetch fresh data when user navigates to it
 
         return {
             success: true,

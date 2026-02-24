@@ -3,13 +3,14 @@
 import { useState, useEffect } from "react";
 import Papa from "papaparse";
 import { AuditLogItem } from "@/types/dashboard";
+import { apiFetch, API_URL } from "@/lib/api";
 
 export function TraceTable() {
     const [data, setData] = useState<AuditLogItem[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch("http://127.0.0.1:8000/api/audit/csv")
+        apiFetch(`${API_URL}/api/audit/csv?t=${Date.now()}`)
             .then((response) => {
                 if (!response.ok) throw new Error("CSV not available");
                 return response.text();
@@ -39,6 +40,7 @@ export function TraceTable() {
                     <tr>
                         <th className="px-4 py-3">Process</th>
                         <th className="px-4 py-3">Resource</th>
+                        <th className="px-4 py-3 text-center">Reconciled</th>
                         <th className="px-4 py-3 text-right">Qty</th>
                         <th className="px-4 py-3">Factor</th>
                         <th className="px-4 py-3 text-right">CO2 (kg)</th>
@@ -49,6 +51,19 @@ export function TraceTable() {
                         <tr key={index} className="border-b last:border-0 hover:bg-muted/50 transition-colors">
                             <td className="px-4 py-3 font-medium">{row.process}</td>
                             <td className="px-4 py-3 text-muted-foreground">{row.resource_name}</td>
+                            <td className="px-4 py-3 text-center">
+                                {row.consumed_ledger_id && row.data_quality !== "MISSING" ? (
+                                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" title={`Matched to Ledger ID: ${row.consumed_ledger_id}`}>
+                                        ✓
+                                    </span>
+                                ) : row.consumed_ledger_id && row.data_quality === "MISSING" ? (
+                                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 font-bold" title={`Monetary Estimate (No Invoice) fallback from Ledger ID: ${row.consumed_ledger_id}`}>
+                                        !
+                                    </span>
+                                ) : (
+                                    <span className="text-muted-foreground/30">-</span>
+                                )}
+                            </td>
                             <td className="px-4 py-3 text-right font-mono">
                                 {/* Fallback for quantity since backend sends computed totals mainly */}
                                 {row.resource_qty ? Number(row.resource_qty).toLocaleString() : "-"} {row.resource_unit}

@@ -9,7 +9,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from src.agents.modeler import ModelerAgent
 from src.core.state import AgentState
-from src.domain.models import LedgerTransaction, EnergyBill, AgriculturalSurface, SalesFlow
+from src.domain.models import LedgerTransaction, PhysicalDocument, AgriculturalSurface, SalesFlow
 
 def test_modeler_manual():
     print("🧪 Starting Modeler Agent Manual Test...")
@@ -49,11 +49,13 @@ def test_modeler_manual():
     ]
     
     bills = [
-        EnergyBill(
+        PhysicalDocument(
             origin_file_uri="bill.pdf",
+            document_type="ENERGY_BILL",
             site_name="Site A",
-            energy_type="Gas",
-            quantity_kwh=15000.0,
+            resource_label="Gas",
+            quantity=15000.0,
+            unit="kWh",
             amount_eur=1480.0, # Close enough to 1500 (-1.3%)
         )
     ]
@@ -68,15 +70,17 @@ def test_modeler_manual():
     
     match_sales_flow = SalesFlow(
         origin_file_uri="sales.csv",
-        product="Endives Vrac",
-        quantity_tonnes=25.0,
+        product_name="Endives Vrac",
+        quantity=25.0,
+        unit="Tonnes",
+        revenue=4000.0,
         destination="Rungis"
     )
 
     state: AgentState = {
         "gcs_file_uris": [],
         "ledger_transactions": transactions,
-        "energy_bills": bills,
+        "physical_documents": bills,
         "surfaces": surfaces,
         "sales": [match_sales_flow],
         "processing_errors": [],

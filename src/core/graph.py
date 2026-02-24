@@ -41,7 +41,7 @@ class CarbonGraph:
         # On stocke l'objet Pydantic complet dans l'attribut 'data' du nœud NetworkX
         self._graph.add_node(node.id, data=node, type=node.__class__.__name__)
 
-    def add_flow(self, source: BaseGraphNode, target: BaseGraphNode, quantity: float, unit: str):
+    def add_flow(self, source: BaseGraphNode, target: BaseGraphNode, quantity: float, unit: str, consumed_ledger_id: str = None):
         """
         Crée une arête de flux (FlowEdge) entre deux nœuds.
         """
@@ -51,7 +51,7 @@ class CarbonGraph:
         if not self._graph.has_node(target.id):
             raise ValueError(f"Target node {target.id} not in graph. Add it first.")
 
-        edge_data = FlowEdge(source=source.id, target=target.id, quantity=quantity, unit=unit)
+        edge_data = FlowEdge(source=source.id, target=target.id, quantity=quantity, unit=unit, consumed_ledger_id=consumed_ledger_id)
         
         logger.info(f"Adding flow {quantity} {unit} from {source.label} to {target.label}")
         
@@ -99,7 +99,8 @@ class CarbonGraph:
         self._graph.add_edge(
             source_key,
             target_key,
-            **edge.model_dump()
+            **edge.model_dump(),
+            type=edge.__class__.__name__
         )
 
     def get_orphans(self) -> List[BaseGraphNode]:

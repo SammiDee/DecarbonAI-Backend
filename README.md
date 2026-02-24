@@ -1,10 +1,11 @@
-# DecarbonAI — Intelligent Carbon Accounting Platform
+# DecarbonAI — White-Label Carbon Accounting Platform
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.13+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js">
   <img src="https://img.shields.io/badge/Google_Cloud-4285F4?style=for-the-badge&logo=google-cloud&logoColor=white" alt="GCP">
+  <img src="https://img.shields.io/badge/LangGraph-1.0+-FF6B35?style=for-the-badge" alt="LangGraph">
 </p>
 
 <p align="center">
@@ -15,18 +16,87 @@
 
 ## Abstract
 
-**DecarbonAI** is an AI-powered carbon accounting system that transforms raw financial and operational data into auditable carbon emissions calculations. Built on a **Knowledge Graph** architecture, the platform ensures complete traceability from source documents (invoices, ledgers) through emission factors to final carbon impact values.
+**DecarbonAI** is a white-label (marque blanche) B2B2B carbon accounting platform designed for **consulting firms** and **ESG advisory agencies** that want to offer an AI-powered carbon audit service to their SME clients — under their own brand, without building the technology themselves.
 
-The system implements a multi-agent AI pipeline using **LangGraph** for orchestration and **Google Vertex AI** for intelligent document processing and semantic matching. Every carbon calculation maintains a verifiable audit trail, adhering to the principle: *"No carbon result without complete traceability."*
+Built on a **Knowledge Graph** architecture, every carbon calculation is fully traceable from source document through emission factor to final kgCO₂e value. The system implements a six-agent AI pipeline orchestrated by **LangGraph** and powered by **Google Vertex AI** (Gemini).
 
-### Key Features
+> *"No carbon result without complete traceability."*
 
-- **Automated Document Ingestion:** PDF invoices and CSV ledgers are automatically parsed, classified, and normalized
-- **Knowledge Graph Engine:** NetworkX-based graph ensuring no orphan calculations
-- **Emission Factor Mapping:** Semantic matching against ADEME Base Carbone with confidence scoring
-- **Gap Detection System:** AI proactively identifies missing data and guides users through resolution
-- **Interactive Visualizations:** Sankey diagrams, force-directed graphs, and drill-down analytics
-- **Audit-Ready Exports:** Complete traceability CSV and methodology-compliant reports
+---
+
+## Business Model: B2B2B White-Label
+
+```
+┌──────────────────────────────────────────────────────────┐
+│                      DecarbonAI                           │
+│                  (Platform Provider)                      │
+└───────────────────────┬──────────────────────────────────┘
+                        │  Licenses platform (tenant_id)
+                        ▼
+┌──────────────────────────────────────────────────────────┐
+│               Consulting Firm / ESG Agency                │
+│              (White-label Partner / Tenant)               │
+│   Uses the Consultant Cockpit to run audits               │
+│   and prepare carbon reports for their clients            │
+└───────────────────────┬──────────────────────────────────┘
+                        │  Delivers results (client_id)
+                        ▼
+┌──────────────────────────────────────────────────────────┐
+│                  SME / End Client                         │
+│   Receives a branded dashboard to visualize their         │
+│   carbon footprint and discover green funding             │
+└──────────────────────────────────────────────────────────┘
+```
+
+Each tenant (consulting firm) is fully isolated. Their clients (SMEs) only see a clean, consultant-prepared view — no access to the technical audit tools.
+
+---
+
+## Dual Interface Architecture
+
+The frontend is split into two completely separate, role-gated interfaces:
+
+### 🔬 Consultant Cockpit (`/consultant`) — `ROLE_CONSULTANT`
+
+The full technical audit environment for the ESG consultant managing the carbon assessment.
+
+| Feature | Description |
+|---------|-------------|
+| **Sankey Diagram** | Interactive carbon flow visualization across Scopes 1/2/3 |
+| **Knowledge Graph Explorer** | Force-directed graph of all nodes and edges |
+| **Validation Queue** | Review & approve low-confidence AI emission factor mappings (`< 0.85`) |
+| **Gap Resolution** | AI-generated smart questions to fill missing data; expert custom EF override |
+| **Trace Table** | Full audit log with reconciliation status and document source for every flow |
+| **Anomalies Modal** | Interactive viewer for AI-detected data quality warnings |
+| **PDF Export** | One-click ISO 14064 / Bilan Carbone® v8 PDF report (white-labelled) |
+| **AI Chat** | Conversational analyst powered by Vertex AI for ad-hoc queries |
+| **Funding Panel** | Technical data-collection checklist per funding scheme |
+
+### 🌱 SME Green Funding Dashboard (`/sme/funding`) — `ROLE_SME`
+
+A clean, non-technical view for the SME end-client, focused purely on outcomes.
+
+| Feature | Description |
+|---------|-------------|
+| **Funding Scanner** | Matched grant & subsidy opportunities (ADEME, CEE, Bpifrance) |
+| **Readiness Score** | SVG gauge showing how ready the SME is to apply per scheme |
+| **Application Timeline** | Step-by-step process + deadlines for each funding opportunity |
+| **Bookmark & Save** | Persistent client-side saving of opportunities |
+| **Carbon Summary** | High-level emissions overview without raw audit data |
+
+---
+
+## Key Features
+
+- **Automated Document Ingestion** — PDF invoices and DGFiP FEC accounting exports are parsed, classified, and normalized via Gemini Vision + deterministic FEC parser
+- **Blueprint-Driven Sector Architecture** — Sector-specific JSON blueprints (Bilan Carbone® v8) drive all LLM classifications without hardcoded rules. Add new sectors without touching Python code.
+- **Knowledge Graph Engine** — NetworkX-based graph with strict auditability: every node has a traceable path to its source document
+- **Emission Factor Mapping** — Multi-stage semantic search against ADEME Base Carbone with geographic, temporal, and domain-aware re-ranking
+- **Gap Detection & Resolution** — AI proactively identifies missing data, generates contextual proposals, and supports human-in-the-loop validation with LangGraph checkpointing
+- **Green Funding Engine** — Automatically matches carbon bottlenecks against a catalogue of public subsidies
+- **Multi-Tenant Isolation** — Full data segregation between tenants and clients via composite keys: `{tenant_id}_{client_id}_{graph_id}`
+- **Real-Time Pipeline Progress** — Server-Sent Events (SSE) stream agent-by-agent progress to the UI
+- **ISO 14064 / Bilan Carbone® v8 PDF Reports** — White-labelled compliance reports with traceability appendix
 
 ---
 
@@ -40,34 +110,23 @@ The system implements a multi-agent AI pipeline using **LangGraph** for orchestr
 | Web Framework | FastAPI | 0.127+ |
 | Agent Orchestration | LangGraph | 1.0+ |
 | Graph Engine | NetworkX | 3.6+ |
-| Data Validation | Pydantic | 2.12+ |
+| Data Validation | Pydantic | V2 |
 | Data Processing | Pandas | 2.3+ |
-| LLM Integration | LangChain Google Vertex AI | 3.2+ |
-| Cloud AI | Google Cloud AI Platform | 1.132+ |
+| LLM | Vertex AI (Gemini 1.5 Pro/Flash) | — |
 | Document OCR | Google Cloud Document AI | 3.7+ |
 | File Storage | Google Cloud Storage | 3.7+ |
-| ASGI Server | Uvicorn | 0.40+ |
+| State Persistence | PostgreSQL (LangGraph checkpointer) | 15+ |
 
 ### Frontend
 
 | Component | Technology | Version |
 |-----------|------------|---------|
-| Framework | Next.js (App Router) | 16.1 |
+| Framework | Next.js (App Router) | 15+ |
 | Language | TypeScript | 5.x |
 | Styling | Tailwind CSS | 4.x |
 | Sankey Diagrams | @nivo/sankey | 0.99 |
 | Graph Visualization | react-force-graph-2d | 1.29 |
 | Charts | Recharts | 3.6 |
-| Icons | Lucide React | 0.562 |
-
-### Infrastructure
-
-| Component | Technology |
-|-----------|------------|
-| Cloud Platform | Google Cloud Platform (GCP) |
-| LLM Models | Vertex AI (Gemini 1.5 Pro/Flash) |
-| Document Processing | Cloud Document AI |
-| Object Storage | Cloud Storage (GCS) |
 
 ---
 
@@ -75,221 +134,264 @@ The system implements a multi-agent AI pipeline using **LangGraph** for orchestr
 
 ```
 DecarbonAI Backend/
-├── data/                           # Data storage & proof documents
-│   ├── input_mocks/                # Sample PDF invoices for testing
-│   ├── audit_pack.csv              # Generated audit traceability
-│   ├── base_carbone.csv            # ADEME emission factors
-│   ├── knowledge_graph.json        # Serialized graph state
-│   └── latest_state.json           # Persisted agent state
+├── data/
+│   ├── blueprints/             # Sector JSON blueprints (Bilan Carbone® v8)
+│   │   └── agri_food.json      # Agri-food pilot (endive farming)
+│   ├── input_mocks/            # Sample FEC + PDF invoices for demo
+│   └── base_carbone.csv        # ADEME emission factors
 │
-├── src/                            # Python backend source
-│   ├── api/                        # FastAPI application
-│   │   ├── app.py                  # Application instance
-│   │   └── routes.py               # API endpoints
-│   ├── core/                       # Core system modules
-│   │   ├── config.py               # Environment configuration
-│   │   ├── gcp.py                  # GCP client wrappers
-│   │   ├── graph.py                # NetworkX graph engine
-│   │   ├── state.py                # LangGraph state definitions
-│   │   └── workflow.py             # Agent workflow orchestration
-│   ├── domain/                     # Domain models (Pydantic)
-│   │   ├── models.py               # Activity data models
-│   │   ├── graph_schema.py         # Node & Edge types
-│   │   └── viz_schemas.py          # Visualization schemas
-│   ├── agents/                     # AI Agent implementations
-│   │   ├── ingestion.py            # Document parsing agent
-│   │   ├── modeler.py              # Flow builder agent
-│   │   ├── mapper.py               # Emission factor mapper
-│   │   ├── auditor.py              # Validation & reporting
-│   │   ├── analyst.py              # Conversational AI
-│   │   └── gap_detector.py         # Data gap detection
-│   └── utils/                      # Shared utilities
+├── src/
+│   ├── api/
+│   │   ├── app.py              # FastAPI application instance
+│   │   └── routes.py           # All API endpoints
+│   ├── core/
+│   │   ├── config.py           # Environment configuration
+│   │   ├── graph.py            # CarbonGraph (NetworkX wrapper)
+│   │   ├── graph_manager.py    # Thread-safe multi-tenant GraphManager singleton
+│   │   ├── mcp.py              # MCP data source abstraction (Local / GCS)
+│   │   ├── progress.py         # SSE pipeline progress manager
+│   │   ├── state.py            # LangGraph AgentState (tenant_id, client_id)
+│   │   └── workflow.py         # LangGraph workflow with Postgres checkpointer
+│   ├── domain/
+│   │   ├── models.py           # ActivityData, SalesFlow, FundingOpportunity, SectorBlueprint
+│   │   ├── graph_schema.py     # Node & Edge types (ProcessNode, FundingNode, etc.)
+│   │   └── viz_schemas.py      # AuditorOutput visualization schema
+│   ├── agents/
+│   │   ├── ingestion.py        # FEC parser + Gemini Vision document agent
+│   │   ├── modeler.py          # Blueprint-driven scope & flow builder
+│   │   ├── mapper.py           # ADEME emission factor semantic mapper
+│   │   ├── auditor.py          # Carbon calculation, Sankey prep, anomaly detection
+│   │   ├── analyst.py          # Conversational AI (read-only graph access)
+│   │   ├── gap_detector.py     # Gap scanning, smart proposals, coverage scoring
+│   │   └── funding.py          # Green funding opportunity matcher
+│   └── utils/
+│       └── reporting/
+│           ├── __init__.py
+│           └── pdf_generator.py  # ReportLab ISO 14064 / Bilan Carbone® PDF builder
 │
-├── frontend/                       # Next.js frontend application
-│   ├── app/                        # App Router pages
-│   │   ├── page.tsx                # Dashboard (main)
-│   │   ├── graph/page.tsx          # Knowledge graph explorer
-│   │   ├── import/page.tsx         # Document upload
-│   │   └── login/page.tsx          # Authentication
-│   ├── components/                 # React components
-│   │   ├── SankeyChart.tsx         # Carbon flow diagram
-│   │   ├── ChatInterface.tsx       # AI analyst chat
-│   │   ├── GapWidget.tsx           # Gap detection alerts
-│   │   ├── GapResolutionModal.tsx  # Gap resolution UI
-│   │   ├── DonutChart.tsx          # Scope distribution
-│   │   ├── TraceTable.tsx          # Audit trace table
-│   │   └── AnomaliesModal.tsx      # Anomaly alerts
-│   ├── public/data/                # Static data for frontend
-│   └── types/                      # TypeScript type definitions
+├── frontend/
+│   ├── app/
+│   │   ├── consultant/         # 🔒 ROLE_CONSULTANT — Full audit cockpit
+│   │   │   ├── page.tsx        # Carbon Audit Dashboard
+│   │   │   ├── graph/          # Knowledge Graph explorer
+│   │   │   └── import/         # Batch ingestion wizard
+│   │   ├── sme/
+│   │   │   └── funding/        # 🔒 ROLE_SME — Green Funding Dashboard
+│   │   ├── actions/            # Next.js Server Actions (upload, chat, auth)
+│   │   ├── login/              # Auth page
+│   │   └── page.tsx            # Role-based redirect
+│   ├── components/
+│   │   ├── SankeyChart.tsx
+│   │   ├── ValidationQueue.tsx
+│   │   ├── GapWidget.tsx
+│   │   ├── GapResolutionModal.tsx
+│   │   ├── TraceTable.tsx
+│   │   ├── FundingScanner.tsx
+│   │   ├── FundingWidget.tsx
+│   │   ├── FundingDetailModal.tsx
+│   │   ├── ConsultantFundingPanel.tsx
+│   │   ├── ExportReportButton.tsx
+│   │   ├── PipelineProgress.tsx
+│   │   └── AnomaliesModal.tsx
+│   ├── lib/
+│   │   ├── api.ts              # apiFetch() — injects X-Tenant-ID / X-Client-ID headers
+│   │   └── auth.ts             # Cookie-based session helpers
+│   └── types/                  # TypeScript domain types
 │
-├── scripts/                        # Utility scripts
-│   ├── run_bouttemy_pipeline.py    # Main pipeline execution
-│   ├── visualize_graph.py          # Graph HTML generation
-│   ├── ingest_ademe.py             # ADEME data ingestion
-│   └── test_*.py                   # Test scripts
+├── scripts/
+│   ├── run_bouttemy_pipeline.py  # End-to-end demo pipeline (endive farming)
+│   ├── generate_fec.py           # DGFiP-standard FEC CSV generator
+│   └── generate_mock_pdfs.py     # Matching PDF invoice generator
 │
-├── tests/                          # Test suite
-│   ├── test_auditor_manual.py
+├── tests/
+│   ├── test_multi_tenancy.py   # 22 tenant isolation tests
 │   ├── test_domain_models.py
 │   ├── test_gap_detector.py
-│   └── ...
+│   └── test_pdf_generator.py   # 8 compliance report tests
 │
-├── ARCHITECTURE.md                 # System architecture documentation
-├── pyproject.toml                  # Python project configuration (uv)
-└── setup.sh                        # Project scaffolding script
+├── ARCHITECTURE.md             # Full system architecture & agent contracts
+├── IMPLEMENTATIONS.md          # Technical changelog (current)
+├── IMPLEMENTATIONS_ARCHIVE.md  # Historical changelog (pre-Feb 2026)
+├── AI_INSTRUCTIONS.md          # AI agent persona & coding rules
+├── PRODUCTION_CHECKLIST.md     # Pre-production deployment tracker
+└── pyproject.toml
 ```
 
 ---
 
 ## Prerequisites
 
-Before running the project, ensure you have the following installed:
-
 | Requirement | Version | Installation |
 |-------------|---------|--------------|
 | **Python** | 3.13+ | [python.org](https://www.python.org/downloads/) |
-| **uv** (Astral) | Latest | [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
+| **uv** | Latest | [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
 | **Node.js** | 20+ | [nodejs.org](https://nodejs.org/) |
 | **Google Cloud SDK** | Latest | [cloud.google.com/sdk](https://cloud.google.com/sdk/docs/install) |
 
 ### Google Cloud Setup
 
-This project requires GCP credentials for Vertex AI and Document AI services:
-
 ```bash
-# Authenticate with Google Cloud
+# Authenticate with Application Default Credentials
 gcloud auth application-default login
 
-# Set your project ID
-export GCP_PROJECT_ID="your-project-id"
+# Set your project
+gcloud config set project YOUR_GCP_PROJECT_ID
 ```
+
+Required GCP services: **Vertex AI**, **Cloud Document AI**, **Cloud Storage** (European region).
 
 ---
 
 ## Installation & Launch
 
-### Backend Setup (Python with uv)
+### Backend
 
 ```bash
-# Navigate to project root
-cd "DecarbonAI Backend"
-
-# Install uv if not already installed
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Create virtual environment and install dependencies
+# Install dependencies with uv
 uv sync
 
-# Activate the virtual environment
-source .venv/bin/activate
-
-# Create .env file with required configuration
+# Configure environment
 cat > .env << EOF
 GCP_PROJECT_ID=your-gcp-project-id
 GCP_REGION=europe-west1
 ADEME_CSV_PATH=data/base_carbone.csv
+# Optional for persistent state (falls back to in-memory):
+# DATABASE_URL=postgresql://user:password@localhost/decarbonai
 EOF
 
-# Start the backend server
+# Start the backend
 uv run uvicorn src.api.app:app --reload --host 0.0.0.0 --port 8000
 ```
 
-The backend API will be available at: **http://localhost:8000**
+API available at **http://localhost:8000** — interactive docs at **http://localhost:8000/docs**
 
-API documentation: **http://localhost:8000/docs**
-
-### Frontend Setup (Next.js)
+### Frontend
 
 ```bash
-# Navigate to frontend directory
 cd frontend
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
 
-The frontend will be available at: **http://localhost:3000**
+Frontend available at **http://localhost:3000**
 
-**Default credentials (POC):** `admin` / `admin`
+### Demo Credentials (POC)
+
+| Role | Username | Password | Redirects to |
+|------|----------|----------|--------------|
+| Consultant | `consultant` | `consultant` | `/consultant` |
+| SME Client | `sme` | `sme` | `/sme/funding` |
 
 ---
 
-## Running the Pipeline
+## Running the Demo Pipeline
 
-### Option 1: Via API
+### 1. Generate demo data
 
 ```bash
-# Upload a document for processing
-curl -X POST "http://localhost:8000/upload" \
-  -F "file=@data/input_mocks/BON_RAJA_15-02-2023_0.2.pdf"
+# Generate the DGFiP FEC accounting file
+uv run python scripts/generate_fec.py
 
-# Check processing status
-curl "http://localhost:8000/status"
-
-# Retrieve audit results
-curl "http://localhost:8000/api/viz/sankey"
+# Generate the matching PDF invoices
+uv run python scripts/generate_mock_pdfs.py
 ```
 
-### Option 2: Via Script
+### 2. Trigger the pipeline via API
 
 ```bash
-# Run the full pipeline on sample data
+# Required headers: X-Tenant-ID and X-Client-ID for multi-tenant isolation
+curl -X POST "http://localhost:8000/trigger" \
+  -H "Content-Type: application/json" \
+  -H "X-Tenant-ID: demo_tenant" \
+  -H "X-Client-ID: bouttemy_sas" \
+  -d '{
+    "file_uris": ["data/bouttemy_fec.csv", "data/input_mocks/EDF_01-06-2026_0.2.pdf"],
+    "sector": "agri_food"
+  }'
+```
+
+### 3. Run the full script
+
+```bash
 uv run python scripts/run_bouttemy_pipeline.py
 ```
 
 ---
 
-## API Endpoints
+## API Reference
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/upload` | POST | Upload PDF/CSV for processing |
-| `/status` | GET | Check pipeline processing status |
-| `/graph/visualize` | GET | Export knowledge graph as JSON |
-| `/api/viz/sankey` | GET | Sankey diagram data |
-| `/api/viz/scopes` | GET | Emissions by scope (nested JSON) |
-| `/api/gaps` | GET | List detected data gaps |
-| `/api/chat/ask` | POST | Query the AI analyst |
-| `/report/audit-pack` | GET | Download audit CSV |
+### Multi-Tenant Headers (required on all endpoints)
 
-Full API documentation available at `/docs` when the server is running.
+```
+X-Tenant-ID: <consulting_firm_id>
+X-Client-ID: <sme_client_id>
+```
+
+### Core Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/upload` | Upload PDF/FEC for processing |
+| `POST` | `/trigger` | Start the analysis pipeline |
+| `GET` | `/pipeline/stream` | SSE stream of pipeline progress |
+| `GET` | `/api/viz/sankey` | Sankey diagram data |
+| `GET` | `/api/viz/scopes` | Emissions by Scope → Category → Process |
+| `GET` | `/api/gaps` | List processes with missing data |
+| `GET` | `/api/gaps/{id}/questions` | AI-generated gap questions |
+| `POST` | `/api/gaps/{id}/propose` | Generate AI proposal for a gap |
+| `POST` | `/api/gaps/{id}/validate` | Accept / edit / discard gap proposal |
+| `GET` | `/api/funding/{tenant_id}/{client_id}` | Matched funding opportunities |
+| `POST` | `/api/chat/ask` | Query the Analyst AI |
+| `GET` | `/report/audit-pack` | Download traceability CSV |
+| `GET` | `/report/pdf/{tenant_id}/{client_id}` | Generate ISO 14064 / Bilan Carbone® PDF |
 
 ---
 
-## Architecture Overview
+## Agent Pipeline
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                           DecarbonAI Architecture                        │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                          │
-│   ┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐         │
-│   │ Ingestion│───▶│ Modeler  │───▶│  Mapper  │───▶│ Auditor  │         │
-│   │  Agent   │    │  Agent   │    │  Agent   │    │  Agent   │         │
-│   └──────────┘    └──────────┘    └──────────┘    └──────────┘         │
-│        │               │               │               │                 │
-│        └───────────────┴───────────────┴───────────────┘                 │
-│                                │                                         │
-│                                ▼                                         │
-│                    ┌─────────────────────┐                              │
-│                    │   Knowledge Graph   │                              │
-│                    │    (NetworkX)       │                              │
-│                    └─────────────────────┘                              │
-│                                │                                         │
-│              ┌─────────────────┼─────────────────┐                      │
-│              ▼                 ▼                 ▼                       │
-│       ┌──────────┐      ┌──────────┐      ┌──────────┐                 │
-│       │  Sankey  │      │  Analyst │      │   Gap    │                 │
-│       │   View   │      │   Chat   │      │ Detector │                 │
-│       └──────────┘      └──────────┘      └──────────┘                 │
-│                                                                          │
-└─────────────────────────────────────────────────────────────────────────┘
+Documents (PDF/FEC)
+        │
+        ▼
+┌───────────────────────────────────────────────────────┐
+│  IngestionAgent  ←─ MCP Provider (Local / GCS)        │
+│  FEC Parser + Gemini Vision                           │
+└──────────────────────┬────────────────────────────────┘
+                       │  typed: LedgerTransaction / SalesFlow / PhysicalDocument
+                       ▼
+┌───────────────────────────────────────────────────────┐
+│  ModelerAgent  ←─ SectorBlueprint (data/blueprints/)  │
+│  Bilan Carbone® scope & process classification        │
+└──────────────────────┬────────────────────────────────┘
+                       │  ResourceNode + ProcessNode + FunctionalUnitNode
+                       ▼
+┌───────────────────────────────────────────────────────┐
+│  MapperAgent  ←─ ADEME Base Carbone                   │
+│  Semantic EF matching + confidence scoring            │
+└──────────────────────┬────────────────────────────────┘
+                       │  EmissionFactorNode + MappedEdge
+                       ▼
+┌───────────────────────────────────────────────────────┐
+│  AuditorAgent                                         │
+│  Carbon calculation, Sankey prep, anomaly detection   │
+└──────────────────────┬────────────────────────────────┘
+                       │
+          ┌────────────┼────────────┐
+          ▼            ▼            ▼
+  GapDetectorAgent  FundingAgent  AnalystAgent
+  (missing data)   (grants/sub)  (chat Q&A)
 ```
 
-For detailed architecture documentation, see [ARCHITECTURE.md](./ARCHITECTURE.md).
+---
+
+## Adding a New Sector
+
+No Python code changes required. Simply:
+
+1. Create `data/blueprints/<sector_id>.json` following the `SectorBlueprint` schema
+2. Trigger the pipeline with `"sector": "<sector_id>"`
+
+See `data/blueprints/agri_food.json` for a complete example (5 processes: Culture, Forçage, Conditionnement, Logistique, Structure).
 
 ---
 
@@ -297,14 +399,28 @@ For detailed architecture documentation, see [ARCHITECTURE.md](./ARCHITECTURE.md
 
 ```bash
 # Run all tests
-uv run pytest tests/
+uv run pytest tests/ -v
 
-# Run specific test file
-uv run pytest tests/test_domain_models.py -v
+# Multi-tenant isolation (22 tests)
+uv run pytest tests/test_multi_tenancy.py -v
 
-# Run with coverage
+# PDF compliance report (8 tests)
+uv run pytest tests/test_pdf_generator.py -v
+
+# Coverage report
 uv run pytest tests/ --cov=src
 ```
+
+---
+
+## Production Deployment
+
+See [`PRODUCTION_CHECKLIST.md`](./PRODUCTION_CHECKLIST.md) for the complete pre-production task list covering:
+- Cloud SQL (PostgreSQL) for LangGraph state persistence
+- GCS bucket setup for file ingestion
+- Required environment variables
+- Auth-based tenant context (Clerk / NextAuth integration)
+- Security hardening
 
 ---
 
@@ -312,19 +428,22 @@ uv run pytest tests/ --cov=src
 
 | Document | Description |
 |----------|-------------|
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | Complete system architecture, agent behaviors, and API contracts |
-| [frontend/FRONTEND_SUMMARY.md](./frontend/FRONTEND_SUMMARY.md) | Frontend implementation details and component reference |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | Full system architecture, agent behaviors, graph schema, API contracts |
+| [IMPLEMENTATIONS.md](./IMPLEMENTATIONS.md) | Technical changelog (current sessions) |
+| [IMPLEMENTATIONS_ARCHIVE.md](./IMPLEMENTATIONS_ARCHIVE.md) | Historical changelog (pre-Feb 2026) |
+| [PRODUCTION_CHECKLIST.md](./PRODUCTION_CHECKLIST.md) | Pre-production deployment tracker |
+| [AI_INSTRUCTIONS.md](./AI_INSTRUCTIONS.md) | AI agent persona and coding standards |
 
 ---
 
 ## License
 
-This project was developed as part of the **Albert School x Google Cloud Hackathon 2025**.
+This project was developed as part of the **Albert School × Google Cloud Hackathon 2025**.
 
 ---
 
 ## Authors
 
-Samuel Duflot - sduflot@albertschool.com
-Hugo Leduc - hleduc@albertschool.com
-
+- Samuel Duflot — sduflot@albertschool.com
+- Hugo Leduc — hleduc@albertschool.com
+- Rudy Causel — rcausel@albertschool.com

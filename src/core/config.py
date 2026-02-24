@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     # Google Cloud Configuration
     PROJECT_ID: str = "decarbonaiv2" # Default/Placeholder, should be set via env var
-    LOCATION: str = "europe-west9"
+    LOCATION: str = "us-central1"  # Changed from europe-west9 for better Gemini model availability
     BUCKET_NAME: str = "decarbonai-proofs"
     
     # App Config

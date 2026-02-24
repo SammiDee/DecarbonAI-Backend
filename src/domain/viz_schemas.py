@@ -50,4 +50,8 @@ class AuditorOutput(BaseModel):
     audit_status: AuditStatus = Field(description="Global status of the calculation")
     sankey_data: SankeyData = Field(description="Data for the Sankey Diagram")
     scope_breakdown: List[ScopeItem] = Field(description="Hierarchical breakdown by Scope")
+    production_volume: Optional[float] = Field(default=None, description="Total production volume (Functional Unit)")
+    carbon_intensity: Optional[float] = Field(default=None, description="kgCO2e per unit produced")
     anomalies: List[str] = Field(default_factory=list, description="List of data validation issues found")
+    trace_entries: List[Dict[str, Any]] = Field(default_factory=list, description="List of entries for the validation queue (low confidence mappings)")
+    raw_calculated_flows: List[Dict[str, Any]] = Field(default_factory=list, description="Flat list of calculated flows for PDF generation")

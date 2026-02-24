@@ -16,8 +16,8 @@ export function SankeyChart({ data }: SankeyChartProps) {
         <div style={{ height: 500 }}>
             <ResponsiveSankey
                 data={data}
-                margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
-                align="justify"
+                margin={{ top: 40, right: 80, bottom: 40, left: 80 }}
+                align="center"
                 colors={{ scheme: "category10" }}
                 // @ts-ignore
                 label={(n: any) => n.label || n.id}

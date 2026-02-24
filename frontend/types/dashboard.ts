@@ -27,6 +27,8 @@ export interface AuditOutput {
     sankey_data: SankeyData;
     scope_breakdown: ScopeBreakdown[];
     anomalies: string[];
+    production_volume?: number | null;
+    carbon_intensity?: number | null;
 }
 
 export interface AuditLogItem {
@@ -38,4 +40,6 @@ export interface AuditLogItem {
     factor_value: string | number;
     computed_co2: string | number;
     factor_category: string;
+    consumed_ledger_id?: string;
+    data_quality?: string;
 }

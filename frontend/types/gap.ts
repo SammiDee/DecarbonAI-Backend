@@ -6,6 +6,7 @@ export interface EnergyProposal {
     uncertainty: string;
     source: string;
     calculation: string;
+    custom_ef?: number;
 }
 
 export interface SmartProposal {
