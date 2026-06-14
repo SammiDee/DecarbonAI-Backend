@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SankeyChart } from "@/components/SankeyChart";
+import { CertifiedSankey } from "@/components/CertifiedSankey";
 import { TraceTable } from "@/components/TraceTable";
 import { ChatInterface } from "@/components/ChatInterface";
 import { GapWidget } from "@/components/GapWidget";
@@ -40,6 +40,11 @@ export default function ConsultantDashboardPage() {
         }) || [];
 
     const scopeSplit = report?.scope_breakdown.map(s => ({ name: s.label, value: s.value })) || [];
+
+    // Detected-but-unquantified posts (missing data) for the Sankey "à valider" group.
+    const missingLabels = (report?.trace_entries || [])
+        .filter(e => e.reason === "MISSING_PHYSICAL_QUANTITY")
+        .map(e => e.resource_label);
 
     const handleReset = async () => {
         if (confirm("Are you sure you want to reset all data?")) {
@@ -84,7 +89,7 @@ export default function ConsultantDashboardPage() {
         return () => { mounted = false; clearInterval(interval); };
     }, [status, hasShownAnomalies]);
 
-    if (status === "LOADING") return <div className="flex h-screen items-center justify-center">Loading Dashboard...</div>;
+    if (status === "LOADING") return <div className="flex h-screen items-center justify-center">Chargement du tableau de bord…</div>;
 
     if (status === "PROCESSING") return (
         <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-background space-y-6">
@@ -141,8 +146,8 @@ export default function ConsultantDashboardPage() {
 
             <header className="flex justify-between items-center mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900">Carbon Audit</h1>
-                    <p className="text-slate-500">DecarbonAI Analysis • Bouttemy Endives</p>
+                    <h1 className="text-3xl font-bold tracking-tight text-slate-900">Audit Carbone</h1>
+                    <p className="text-slate-500">Analyse DecarbonAI • Exploitation Bouttemy (endives)</p>
                 </div>
                 <div className="flex items-center gap-4">
                     {/* Export PDF — Priority 5: Compliance Report */}
@@ -166,15 +171,16 @@ export default function ConsultantDashboardPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6 mb-6">
                 <div className="bg-card text-slate-900 p-6 rounded-xl shadow-sm border border-slate-200">
-                    <div className="flex items-center gap-3 mb-2 text-slate-500"><Activity className="w-5 h-5" /><span className="text-sm font-medium">Total Emissions</span></div>
-                    <div className="text-3xl font-bold">{totalEmissionsT.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} <span className="text-lg font-normal text-slate-400">tCO2e</span></div>
+                    <div className="flex items-center gap-3 mb-2 text-slate-500"><Activity className="w-5 h-5" /><span className="text-sm font-medium">Bilan certifié</span></div>
+                    <div className="text-3xl font-bold">{totalEmissionsT.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} <span className="text-lg font-normal text-slate-400">tCO₂e</span></div>
+                    <div className="text-xs text-slate-400 mt-1">Preuves physiques uniquement</div>
                 </div>
                 {report.carbon_intensity != null && (
                     <div className="bg-card text-slate-900 p-6 rounded-xl shadow-sm border border-slate-200">
-                        <div className="flex items-center gap-3 mb-2 text-slate-500"><Activity className="w-5 h-5 text-indigo-500" /><span className="text-sm font-medium">Carbon Intensity</span></div>
-                        <div className="text-3xl font-bold">{report.carbon_intensity.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} <span className="text-lg font-normal text-slate-400">kgCO2e / u</span></div>
+                        <div className="flex items-center gap-3 mb-2 text-slate-500"><Activity className="w-5 h-5 text-indigo-500" /><span className="text-sm font-medium">Intensité carbone</span></div>
+                        <div className="text-3xl font-bold">{report.carbon_intensity.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} <span className="text-lg font-normal text-slate-400">kgCO₂e / tonne</span></div>
                         {report.production_volume != null && (
-                            <div className="text-xs text-slate-400 mt-1">Vol: {report.production_volume.toLocaleString("fr-FR")} units</div>
+                            <div className="text-xs text-slate-400 mt-1">Volume de production : {report.production_volume.toLocaleString("fr-FR")} tonnes</div>
                         )}
                     </div>
                 )}
@@ -184,10 +190,10 @@ export default function ConsultantDashboardPage() {
                 >
                     <div className="flex items-center gap-3 mb-2 text-slate-500 group-hover:text-amber-600 transition-colors">
                         <AlertTriangle className="w-5 h-5" />
-                        <span className="text-sm font-medium">Data Anomalies</span>
+                        <span className="text-sm font-medium">Anomalies détectées</span>
                     </div>
                     <div className="text-3xl font-bold">{report.anomalies?.length || 0}</div>
-                    <div className="text-xs text-slate-400 mt-1">Requires review (Click to view)</div>
+                    <div className="text-xs text-slate-400 mt-1">À examiner (cliquer pour voir)</div>
                 </button>
             </div>
 
@@ -197,21 +203,20 @@ export default function ConsultantDashboardPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                <div className="bg-card text-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 h-[400px]"><DonutChart data={scopeSplit} title="Split by Scope" /></div>
-                <div className="bg-card text-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 h-[400px]"><DonutChart data={resourceSplit} title="Split by Resource Type" /></div>
+                <div className="bg-card text-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 h-[400px]"><DonutChart data={scopeSplit} title="Répartition par Scope" /></div>
+                <div className="bg-card text-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 h-[400px]"><DonutChart data={resourceSplit} title="Répartition par poste" /></div>
             </div>
 
             {/* ── Funding Intelligence (consultant-facing) ── */}
             <ConsultantFundingPanel />
 
             <div className="xl:col-span-3 bg-card text-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-                <h2 className="text-lg font-semibold mb-6 flex items-center gap-2"><Activity className="w-5 h-5 text-indigo-500" />Emission Flows (Sankey)</h2>
-                <div className="min-w-[800px]"><SankeyChart data={report.sankey_data} /></div>
+                <CertifiedSankey report={report} missingLabels={missingLabels} />
             </div>
 
 
             <div className="bg-card text-slate-900 p-6 rounded-xl shadow-sm border border-slate-200">
-                <h2 className="text-lg font-semibold mb-6 flex items-center gap-2"><FileText className="w-5 h-5 text-indigo-500" />Traceability Log</h2>
+                <h2 className="text-lg font-semibold mb-6 flex items-center gap-2"><FileText className="w-5 h-5 text-indigo-500" />Journal de traçabilité</h2>
                 <TraceTable />
             </div>
 

@@ -33,11 +33,11 @@ export function GapWidget({ onGapClick }: GapWidgetProps) {
             <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
                 <h3 className="font-semibold text-slate-900 flex items-center gap-2">
                     <AlertCircle className="w-5 h-5 text-indigo-600" />
-                    Missing Data
+                    Données manquantes
                 </h3>
                 {criticalGaps.length > 0 && (
                     <span className="px-2 py-1 bg-red-100 text-red-700 text-xs font-bold rounded-full">
-                        {criticalGaps.length} Critical
+                        {criticalGaps.length} critique(s)
                     </span>
                 )}
             </div>
@@ -70,7 +70,7 @@ export function GapWidget({ onGapClick }: GapWidgetProps) {
                                         </span>
                                     ))}
                                 </div>
-                                <span>• {gap.proposals_count} AI Proposals</span>
+                                <span>• {gap.proposals_count} propositions IA</span>
                             </div>
 
                             {/* Mini Progress Bar */}
@@ -89,7 +89,7 @@ export function GapWidget({ onGapClick }: GapWidgetProps) {
                 {data.gaps.length === 0 && (
                     <div className="p-8 text-center text-slate-400 flex flex-col items-center">
                         <CheckCircle2 className="w-12 h-12 mb-2 text-green-100" />
-                        <p>All data complete!</p>
+                        <p>Toutes les données sont complètes !</p>
                     </div>
                 )}
             </div>
@@ -97,7 +97,7 @@ export function GapWidget({ onGapClick }: GapWidgetProps) {
             {/* Footer Action */}
             <div className="p-3 border-t border-slate-100 bg-slate-50/50">
                 <button className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm">
-                    Resolve All Gaps
+                    Résoudre tous les manques
                 </button>
             </div>
         </div>

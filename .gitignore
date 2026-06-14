@@ -45,3 +45,8 @@ dev.null
 
 # Root-level debug/scratch test scripts (not part of the test suite)
 /test_*.py
+
+# Thesis writing material (private, not part of the codebase)
+THESIS_GUIDE_DECARBONAI_v2.md
+pitch.md
+thesis_drafts/

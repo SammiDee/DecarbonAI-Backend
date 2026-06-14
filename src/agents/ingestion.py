@@ -464,7 +464,15 @@ class IngestionAgent:
     def _process_pdf(self, resource_uri: str) -> Dict[str, List[BaseIngestedData]]:
         """Process PDF/image documents via MCP and LLM vision."""
         logger.info(f"Processing document via MCP: {resource_uri}")
-        
+
+        # Deterministic demo override (no-op unless DECARBON_DEMO=bouttemy).
+        from src.demo import bouttemy
+        if bouttemy.enabled():
+            demo_result = bouttemy.demo_pdf_extraction(resource_uri)
+            if demo_result is not None:
+                logger.info(f"[DEMO] Deterministic extraction for {resource_uri}")
+                return demo_result
+
         # Read binary via MCP
         file_data = self._read_binary_via_mcp(resource_uri)
         

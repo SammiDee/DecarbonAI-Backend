@@ -6,7 +6,7 @@ import { FundingScanner } from "@/components/FundingScanner";
 import { Leaf, Sparkles } from "lucide-react";
 
 export const metadata = {
-    title: "My Green Funding — DecarbonAI",
+    title: "Mes financements verts — DecarbonAI",
 };
 
 export default function FundingPage() {
@@ -15,13 +15,13 @@ export default function FundingPage() {
             <section className="text-center space-y-4 pt-4">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#6fa574]/15 text-[#4a7a55] text-sm font-semibold mb-2">
                     <Sparkles className="w-4 h-4" />
-                    AI-Powered Grant Matching
+                    Mise en correspondance des aides par IA
                 </div>
                 <h1 className="text-4xl sm:text-5xl font-black text-slate-900 leading-tight">
-                    Your Green Funding<br /><span className="text-[#6fa574]">Opportunities</span>
+                    Vos opportunités de<br /><span className="text-[#6fa574]">financement vert</span>
                 </h1>
                 <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-                    Based on your company's carbon hotspots, our AI has identified the grants and subsidies most likely to fund your decarbonisation journey.
+                    À partir des principaux postes d'émission de votre exploitation, notre IA a identifié les aides et subventions les plus susceptibles de financer votre décarbonation.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
                     {["ADEME", "BPI France", "EU Green Deal", "ADEC"].map(badge => (
@@ -34,8 +34,8 @@ export default function FundingPage() {
 
             <section>
                 <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-bold text-slate-800">Matched Opportunities</h2>
-                    <span className="text-xs text-slate-400">Updated automatically after each analysis</span>
+                    <h2 className="text-xl font-bold text-slate-800">Opportunités correspondantes</h2>
+                    <span className="text-xs text-slate-400">Mises à jour automatiquement après chaque analyse</span>
                 </div>
                 <FundingScanner />
             </section>
@@ -45,9 +45,9 @@ export default function FundingPage() {
                     <Sparkles className="w-6 h-6 text-[#6fa574]" />
                 </div>
                 <div>
-                    <p className="font-semibold text-slate-800">How does this work?</p>
+                    <p className="font-semibold text-slate-800">Comment ça marche ?</p>
                     <p className="text-sm text-slate-500 mt-0.5">
-                        Our AI analyses your carbon emission hotspots and cross-references them against hundreds of public and private funding programmes. Each card shows the grant most relevant to <em>your specific</em> situation and explains why.
+                        Notre IA analyse vos principaux postes d'émission et les croise avec des centaines de programmes de financement publics et privés. Chaque carte présente l'aide la plus pertinente pour <em>votre</em> situation et explique pourquoi.
                     </p>
                 </div>
             </section>
