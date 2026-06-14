@@ -195,6 +195,9 @@ def run_document_ingestion(inputs: Dict[str, Any]) -> Dict[str, Any]:
         pm.think(f"Extracted data from {filename}")
         return {
             "physical_documents": results.get("physical_documents", []),
+            # A sales invoice (e.g. the harvest volume) can come from a PDF too;
+            # propagate it so the modeler can resolve the functional unit.
+            "sales": results.get("sales", []),
             "processing_errors": [],
             "active_node_ids": [],
         }
@@ -203,6 +206,7 @@ def run_document_ingestion(inputs: Dict[str, Any]) -> Dict[str, Any]:
         pm.think(f"Could not read {filename}")
         return {
             "physical_documents": [],
+            "sales": [],
             "processing_errors": [f"Failed {file_uri}: {exc}"],
             "active_node_ids": [],
         }

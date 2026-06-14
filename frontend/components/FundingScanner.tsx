@@ -3,7 +3,7 @@
  *
  * Features:
  *   - Sort pills: Most Relevant | Most Money | By Category
- *   - Funding Readiness Score gauge (avg confidence of top 3)
+ *   - Score de maturité financement gauge (avg confidence of top 3)
  *   - "Learn More & Apply" opens FundingDetailModal
  *   - Bookmark / Save for Later (localStorage)
  *   - How it Works SVG process diagram
@@ -59,9 +59,9 @@ function ReadinessGauge({ opportunities }: { opportunities: FundingOpportunity[]
     const avg = top3.length ? top3.reduce((s, o) => s + o.confidence_score, 0) / top3.length : 0;
     const pct = Math.round(avg * 100);
     const color = pct >= 70 ? "#6fa574" : pct >= 50 ? "#f59e0b" : "#ef4444";
-    const label = pct >= 70 ? "Excellent — You can start applying now."
-        : pct >= 50 ? "Good — Collect a few more data points to strengthen your file."
-            : "Early stage — Ask your consultant to complete the carbon analysis first.";
+    const label = pct >= 70 ? "Excellent — vous pouvez déposer vos demandes dès maintenant."
+        : pct >= 50 ? "Bon — complétez quelques données pour renforcer votre dossier."
+            : "Phase initiale — demandez à votre consultant de compléter l'analyse carbone.";
 
     // SVG arc calculation (half donut)
     const r = 54, cx = 60, cy = 60;
@@ -82,12 +82,12 @@ function ReadinessGauge({ opportunities }: { opportunities: FundingOpportunity[]
                     {/* Value */}
                     <text x={cx} y={56} textAnchor="middle" fill={color} fontWeight="900" fontSize="20">{pct}%</text>
                 </svg>
-                <p className="text-[10px] text-slate-400 text-center -mt-1">Readiness</p>
+                <p className="text-[10px] text-slate-400 text-center -mt-1">Maturité</p>
             </div>
             <div>
-                <p className="font-bold text-slate-900 text-lg">Funding Readiness Score</p>
+                <p className="font-bold text-slate-900 text-lg">Score de maturité financement</p>
                 <p className="text-sm text-slate-600 mt-1 max-w-md">{label}</p>
-                <p className="text-xs text-slate-400 mt-2">Based on your top {top3.length} matched opportunities</p>
+                <p className="text-xs text-slate-400 mt-2">Basé sur vos {top3.length} meilleures opportunités</p>
             </div>
         </div>
     );
@@ -96,20 +96,20 @@ function ReadinessGauge({ opportunities }: { opportunities: FundingOpportunity[]
 // ── How it Works Diagram ───────────────────────────────────────────────────────
 function HowItWorksDiagram() {
     const steps = [
-        { icon: "📄", label: "Your Documents", sub: "Invoices, ledgers, PDFs" },
-        { icon: "🤖", label: "Carbon AI Analysis", sub: "Agents extract & map emissions" },
-        { icon: "🔥", label: "Hotspot Detection", sub: "Identifies top emission sources" },
-        { icon: "🗄️", label: "Grant Database", sub: "ADEME, BPI, EU Green Deal, ADEC…" },
-        { icon: "✨", label: "AI Matching", sub: "LLM cross-references hotspots ↔ criteria" },
-        { icon: "🎯", label: "Your Opportunities", sub: "Ranked, personalised cards" },
+        { icon: "📄", label: "Vos documents", sub: "Factures, FEC, PDF" },
+        { icon: "🤖", label: "Analyse carbone IA", sub: "Les agents extraient et mappent les émissions" },
+        { icon: "🔥", label: "Détection des points chauds", sub: "Identifie les principales sources d'émission" },
+        { icon: "🗄️", label: "Base d'aides", sub: "ADEME, BPI, Green Deal UE, ADEC…" },
+        { icon: "✨", label: "Correspondance IA", sub: "Le LLM croise points chauds ↔ critères" },
+        { icon: "🎯", label: "Vos opportunités", sub: "Cartes classées et personnalisées" },
     ];
 
     return (
         <div className="bg-white rounded-2xl border border-[#cec9b3]/50 p-6 mt-10">
             <h3 className="font-bold text-slate-900 flex items-center gap-2 mb-1">
-                <Info className="w-5 h-5 text-[#6fa574]" />How DecarbonAI finds your funding
+                <Info className="w-5 h-5 text-[#6fa574]" />Comment DecarbonAI trouve vos financements
             </h3>
-            <p className="text-sm text-slate-500 mb-6">Our AI pipeline analyses your carbon footprint and automatically matches your profile to the most relevant public and private grants.</p>
+            <p className="text-sm text-slate-500 mb-6">Notre pipeline IA analyse votre empreinte carbone et associe automatiquement votre profil aux aides publiques et privées les plus pertinentes.</p>
 
             {/* Steps */}
             <div className="relative">
@@ -139,7 +139,7 @@ function HowItWorksDiagram() {
 
             {/* Fine print */}
             <p className="text-[11px] text-slate-400 mt-5 text-center">
-                Funding databases updated quarterly. Match scores are based on your current carbon graph and may improve as you upload more documents.
+                Bases d'aides mises à jour chaque trimestre. Les scores reposent sur votre graphe carbone actuel et peuvent s'améliorer avec davantage de documents.
             </p>
         </div>
     );
@@ -167,9 +167,9 @@ type SortMode = "relevant" | "money" | "category";
 
 function SortPills({ mode, onChange }: { mode: SortMode; onChange: (m: SortMode) => void }) {
     const pills: { key: SortMode; icon: React.ElementType; label: string }[] = [
-        { key: "relevant", icon: Star, label: "Most Relevant" },
-        { key: "money", icon: Banknote, label: "Most Money" },
-        { key: "category", icon: Tag, label: "By Agency" },
+        { key: "relevant", icon: Star, label: "Plus pertinentes" },
+        { key: "money", icon: Banknote, label: "Montant le plus élevé" },
+        { key: "category", icon: Tag, label: "Par organisme" },
     ];
     return (
         <div className="flex items-center gap-2 flex-wrap">
@@ -212,7 +212,7 @@ function ActionCard({
                     )}
                     <button
                         onClick={onBookmark}
-                        title={isBookmarked ? "Remove bookmark" : "Save for later"}
+                        title={isBookmarked ? "Retirer des favoris" : "Enregistrer"}
                         className={`p-1.5 rounded-lg transition-colors ${isBookmarked ? "text-[#6fa574] bg-[#6fa574]/10" : "text-slate-300 hover:text-[#6fa574] hover:bg-[#6fa574]/10"}`}
                     >
                         {isBookmarked ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
@@ -227,7 +227,7 @@ function ActionCard({
                 </h3>
                 {opp.matched_process && (
                     <p className="text-xs text-slate-400 mt-1 flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" />Linked hotspot:
+                        <TrendingUp className="w-3 h-3" />Poste lié :
                         <span className="font-semibold text-slate-600 ml-1">{opp.matched_process}</span>
                     </p>
                 )}
@@ -236,7 +236,7 @@ function ActionCard({
             {/* Rationale */}
             <div className="px-5 pt-3 pb-2 flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-[#6fa574]" />Why this makes sense for you
+                    <Sparkles className="w-3 h-3 text-[#6fa574]" />Pourquoi cette aide vous correspond
                 </p>
                 <p className="text-sm text-slate-700 leading-relaxed line-clamp-3">{opp.rationale}</p>
             </div>
@@ -247,11 +247,11 @@ function ActionCard({
                     <div className="flex-1 h-1.5 bg-[#cec9b3]/30 rounded-full overflow-hidden">
                         <div className="h-full bg-[#6fa574] rounded-full transition-all duration-700" style={{ width: `${matchPct}%` }} />
                     </div>
-                    <span className="text-xs font-semibold text-slate-500 w-14 text-right">{matchPct}% match</span>
+                    <span className="text-xs font-semibold text-slate-500 w-14 text-right">{matchPct}% de correspondance</span>
                 </div>
                 {opp.deadline && (
                     <p className="text-[11px] text-amber-600 font-medium mb-3">
-                        ⏰ Deadline: {new Date(opp.deadline).toLocaleDateString("fr-FR")}
+                        ⏰ Échéance : {new Date(opp.deadline).toLocaleDateString("fr-FR")}
                     </p>
                 )}
                 <button
@@ -259,7 +259,7 @@ function ActionCard({
                     className="w-full py-2.5 bg-[#6fa574] hover:bg-[#5c8e62] text-white rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 shadow-sm mt-3"
                 >
                     <Sparkles className="w-4 h-4" />
-                    Learn More &amp; Apply
+                    En savoir plus & postuler
                 </button>
             </div>
         </article>
@@ -301,8 +301,8 @@ export function FundingScanner() {
         <div className="space-y-8">
             <div className="rounded-2xl border border-[#cec9b3]/50 bg-white/60 p-12 text-center">
                 <Banknote className="w-14 h-14 text-[#cec9b3] mx-auto mb-4" />
-                <p className="font-semibold text-slate-600">No funding data available yet.</p>
-                <p className="text-sm text-slate-400 mt-1">Ask your consultant to run the carbon analysis pipeline first.</p>
+                <p className="font-semibold text-slate-600">Aucune donnée de financement pour le moment.</p>
+                <p className="text-sm text-slate-400 mt-1">Demandez à votre consultant de lancer d'abord le pipeline d'analyse carbone.</p>
             </div>
             <HowItWorksDiagram />
         </div>
@@ -313,7 +313,7 @@ export function FundingScanner() {
             <div className="rounded-2xl border border-[#cec9b3]/50 bg-white/60 p-12 text-center">
                 <Leaf className="w-14 h-14 text-[#6fa574]/40 mx-auto mb-4" />
                 <p className="font-semibold text-slate-600">{data.message}</p>
-                <p className="text-sm text-slate-400 mt-1">Once your carbon data is analysed, AI-matched opportunities will appear here.</p>
+                <p className="text-sm text-slate-400 mt-1">Une fois vos données carbone analysées, les opportunités identifiées par l'IA apparaîtront ici.</p>
             </div>
             <HowItWorksDiagram />
         </div>
@@ -351,7 +351,7 @@ export function FundingScanner() {
                 {/* Sort bar + count */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <SortPills mode={sortMode} onChange={setSortMode} />
-                    <span className="text-xs text-slate-400">{sortedOpps.length} opportunities matched</span>
+                    <span className="text-xs text-slate-400">{sortedOpps.length} opportunités identifiées</span>
                 </div>
 
                 {/* Cards grid */}

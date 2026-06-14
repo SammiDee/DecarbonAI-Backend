@@ -29,6 +29,16 @@ export interface AuditOutput {
     anomalies: string[];
     production_volume?: number | null;
     carbon_intensity?: number | null;
+    trace_entries?: TraceEntryLite[];
+}
+
+export interface TraceEntryLite {
+    node_id: string;
+    resource_label: string;
+    ef_label?: string;
+    reason?: string;
+    confidence_score?: number;
+    validated?: boolean;
 }
 
 export interface AuditLogItem {

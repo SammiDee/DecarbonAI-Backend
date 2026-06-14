@@ -455,6 +455,16 @@ Retourne UNIQUEMENT un JSON strictement valide (pas de markdown, pas de texte su
             ``target_process``.  Falls back to ``_classify_transaction_fallback``
             on any error.
         """
+        # Deterministic demo override (no-op unless DECARBON_DEMO=bouttemy).
+        from src.demo import bouttemy
+        if bouttemy.enabled():
+            demo_cls = bouttemy.demo_classify_transaction(
+                getattr(tx, "account_code", None), tx.label
+            )
+            if demo_cls is not None:
+                logger.info("[DEMO] Deterministic classification for tx '%s'", tx.label)
+                return demo_cls
+
         from vertexai.generative_models import Tool
         import vertexai.generative_models as gm
 
@@ -863,7 +873,9 @@ Retourne UNIQUEMENT un JSON strictement valide (pas de markdown, pas de texte su
             resource_label = classification.get("physical_resource", "Flux Inconnu")
             quantity = tx.amount
             unit = "EUR"
-            quality = "MONETARY_ESTIMATE"
+            # A classifier may flag a documented-but-unmeasured expense as
+            # missing physical data; otherwise it is a monetary estimate.
+            quality = classification.get("data_quality", "MONETARY_ESTIMATE")
             target_process_label = classification.get(
                 "target_process", blueprint.processes[-1].label
             )
@@ -924,26 +936,51 @@ Retourne UNIQUEMENT un JSON strictement valide (pas de markdown, pas de texte su
         # ----------------------------------------------------------
         # 6bis. Add FunctionalUnitNode from Sales data
         # ----------------------------------------------------------
-        # FORCE OVERRIDE for the PoC (150 tonnes of endives)
-        total_sales_volume = 150.0
+        # Resolve the production volume from the real sales flow of the primary
+        # product (endives harvest), e.g. VEN-26-001 "Récolte racines d'endives
+        # 200 Tonnes". No hardcoded fallback: a fabricated volume would silently
+        # distort the carbon intensity (kgCO2e/tonne).
+        # Harvest output terms identify the functional unit; input terms (seeds,
+        # fertiliser) must be excluded even when they mention "endive" — e.g. a
+        # "Semences d'endives" purchase wrongly typed as a sale must not inflate
+        # the production volume.
+        _HARVEST_KEYWORDS = ("récolte", "recolte", "racines", "chicon")
+        _INPUT_KEYWORDS = ("semence", "graine", "plant", "engrais", "intrant")
+        endive_sales = [
+            s for s in sales
+            if (getattr(s, "quantity", 0) or 0) > 0
+            and s.product_name
+            and any(kw in s.product_name.lower() for kw in _HARVEST_KEYWORDS)
+            and not any(kw in s.product_name.lower() for kw in _INPUT_KEYWORDS)
+        ]
+        total_sales_volume = sum(float(s.quantity) for s in endive_sales) or None
         primary_unit = "Tonnes"
-        
+
         # Use deterministic ID for the Functional Unit
         self._messages_to_uuid = getattr(self, "_messages_to_uuid", lambda *args: "fu-" + str(hash(args)))
-        fu_id = self._messages_to_uuid("functional_unit", "sales", total_sales_volume)
-        
-        fu_node = FunctionalUnitNode(
-            id=fu_id,
-            label="Total Production Volume",
-            quantity=total_sales_volume,
-            unit=primary_unit,
-            properties={
-                "components": [s.product_name for s in sales[:5]] if sales else ["Endives (Force Override)"],
-                "forced_override": True
-            }
-        )
-        graph_wrapper.add_node(fu_node)
-        get_progress_manager().think(f"Added FunctionalUnitNode: {total_sales_volume} {primary_unit}")
+
+        if total_sales_volume:
+            fu_id = self._messages_to_uuid("functional_unit", "sales", total_sales_volume)
+            fu_node = FunctionalUnitNode(
+                id=fu_id,
+                label="Total Production Volume",
+                quantity=total_sales_volume,
+                unit=primary_unit,
+                properties={
+                    "components": [s.product_name for s in endive_sales[:5]],
+                    "source_document_uri": getattr(endive_sales[0], "origin_file_uri", None),
+                    "forced_override": False,
+                },
+            )
+            graph_wrapper.add_node(fu_node)
+            get_progress_manager().think(
+                f"Added FunctionalUnitNode: {total_sales_volume} {primary_unit} (from sales data)"
+            )
+        else:
+            logger.warning(
+                "No production volume resolved from sales: carbon intensity "
+                "will be left uncalculated (no FunctionalUnitNode added)."
+            )
 
         # ----------------------------------------------------------
         # 7. Process agricultural surfaces
